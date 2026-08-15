@@ -58,7 +58,7 @@ export function Contact() {
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/10 text-accent">
                   <Mail className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="text-muted">hello@usman.dev</span>
+                <span className="text-muted">workinga199430@gmail.com</span>
               </li>
               <li className="flex items-center gap-3">
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/10 text-accent">
