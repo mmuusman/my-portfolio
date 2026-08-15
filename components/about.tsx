@@ -7,10 +7,11 @@ const stack = [
   { name: "Node.js", icon: Server },
 ];
 
+// Stats ko student/internship seeker ke hisaab se update kar diya hai
 const stats = [
-  { value: "5+", label: "Years experience" },
-  { value: "40+", label: "Projects shipped" },
-  { value: "20+", label: "Happy clients" },
+  { value: "BSCS", label: "Iqra University" },
+  { value: "10+", label: "Academic Projects" },
+  { value: "Ready", label: "For Internship" },
 ];
 
 export function About() {
@@ -20,20 +21,14 @@ export function About() {
         <div>
           <p className="mb-3 font-mono text-sm text-accent">// about me</p>
           <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Turning ideas into production-ready products.
+            Computer Science student passionate about web development.
           </h2>
           <div className="mt-6 space-y-4 text-pretty leading-relaxed text-muted">
             <p>
-              I&apos;m a Full Stack Web Developer who loves the whole journey — from
-              a rough sketch to a shipped feature. I care deeply about
-              performance, accessibility, and the small details that make an
-              interface feel effortless.
+              I&apos;m a BSCS student at Iqra University with a strong focus on Full Stack Web Development. I love the entire process of building software — from designing database schemas to crafting responsive, user-friendly interfaces.
             </p>
             <p>
-              On the frontend I live in React and Next.js; on the backend I build
-              typed APIs with Node.js and design clean database schemas. When
-              I&apos;m not coding, I&apos;m writing about the craft or
-              contributing to open source.
+              Currently, my main stack includes React, Next.js, and Node.js. Recently, I&apos;ve been working on practical projects like a full-stack Learning Management System and exploring mobile development with Flutter. I am actively looking for an internship opportunity to apply my skills, learn from experienced teams, and grow as a software engineer.
             </p>
           </div>
 
@@ -71,7 +66,8 @@ export function About() {
           </ul>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {["TypeScript", "PostgreSQL", "Prisma", "Docker", "AWS", "Git"].map(
+            {/* Tags ko aapki actual skills ke hisaab se adjust kar diya hai */}
+            {["TypeScript", "MySQL", "Flutter", "Dart", "Tailwind CSS", "Git"].map(
               (tag) => (
                 <span
                   key={tag}
