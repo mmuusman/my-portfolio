@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useChat } from "@ai-sdk/react";
 import { AlertCircle, Bot, MessageCircle, Send, Sparkles, X } from "lucide-react";
+
+type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+};
 
 const SUGGESTIONS = [
   "What's Usman's tech stack?",
@@ -13,33 +18,68 @@ const SUGGESTIONS = [
 export function AiChatbot() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
-  const { messages, sendMessage, status, error, regenerate } = useChat();
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const busy = status === "submitted" || status === "streaming";
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
       top: scrollRef.current.scrollHeight,
       behavior: "smooth",
     });
-  }, [messages, status]);
+  }, [messages, busy]);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  function submit(text: string) {
+  async function submit(text: string) {
     const value = text.trim();
     if (!value || busy) return;
-    sendMessage({ text: value });
+
+    setMessages((current) => [
+      ...current,
+      { id: crypto.randomUUID(), role: "user", text: value },
+    ]);
     setInput("");
+    setBusy(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: value }),
+      });
+      const data = await response.json();
+      const reply =
+        typeof data.reply === "string" && data.reply.trim()
+          ? data.reply
+          : "Sorry, I am facing a connection issue right now.";
+
+      setMessages((current) => [
+        ...current,
+        { id: crypto.randomUUID(), role: "assistant", text: reply },
+      ]);
+    } catch {
+      setError("Something went wrong. Please try again.");
+      setMessages((current) => [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          text: "Sorry, I am facing a connection issue right now.",
+        },
+      ]);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <>
-      {/* Launcher */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -55,7 +95,6 @@ export function AiChatbot() {
         </span>
       </button>
 
-      {/* Chat window */}
       <div
         className={`fixed bottom-6 right-6 z-[60] flex h-[min(34rem,calc(100dvh-3rem))] w-[min(24rem,calc(100vw-3rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-border bg-card/70 shadow-2xl shadow-black/50 backdrop-blur-2xl transition-all duration-300 ${
           open
@@ -66,7 +105,6 @@ export function AiChatbot() {
         aria-label="AI assistant chat"
         aria-hidden={!open}
       >
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-border/70 bg-background/40 px-4 py-3.5">
           <div className="flex items-center gap-3">
             <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-accent/15 text-accent">
@@ -77,7 +115,7 @@ export function AiChatbot() {
               <p className="text-sm font-semibold">Usman Assistant</p>
               <p className="flex items-center gap-1 text-xs text-muted">
                 <Sparkles className="h-3 w-3 text-accent" aria-hidden="true" />
-                AI • asks about Usman
+                {busy ? "Thinking…" : "AI • asks about Usman"}
               </p>
             </div>
           </div>
@@ -91,7 +129,6 @@ export function AiChatbot() {
           </button>
         </div>
 
-        {/* Messages */}
         <div
           ref={scrollRef}
           className="flex-1 space-y-4 overflow-y-auto px-4 py-4"
@@ -110,10 +147,6 @@ export function AiChatbot() {
 
           {messages.map((message) => {
             const isUser = message.role === "user";
-            const text = message.parts
-              .map((part) => (part.type === "text" ? part.text : ""))
-              .join("");
-            if (!text) return null;
             return (
               <div
                 key={message.id}
@@ -131,13 +164,13 @@ export function AiChatbot() {
                       : "rounded-bl-md border border-border bg-background/60 text-foreground"
                   }`}
                 >
-                  {text}
+                  {message.text}
                 </div>
               </div>
             );
           })}
 
-          {status === "submitted" && (
+          {busy && (
             <div className="flex justify-start">
               <span className="mr-2 mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent">
                 <Bot className="h-4 w-4" aria-hidden="true" />
@@ -152,21 +185,13 @@ export function AiChatbot() {
             <div className="flex flex-col items-start gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-3.5 py-3">
               <p className="flex items-center gap-2 text-sm text-red-300">
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Something went wrong. Please try again.
+                {error}
               </p>
-              <button
-                type="button"
-                onClick={() => regenerate()}
-                className="rounded-lg border border-red-500/30 px-2.5 py-1 text-xs text-red-200 transition-colors hover:bg-red-500/10"
-              >
-                Retry
-              </button>
             </div>
           )}
         </div>
 
-        {/* Suggestions */}
-        {messages.length === 0 && (
+        {messages.length === 0 && !busy && (
           <div className="flex flex-wrap gap-2 px-4 pb-3">
             {SUGGESTIONS.map((s) => (
               <button
@@ -181,7 +206,6 @@ export function AiChatbot() {
           </div>
         )}
 
-        {/* Composer */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -204,9 +228,10 @@ export function AiChatbot() {
                 submit(input);
               }
             }}
-            placeholder="Ask about Usman..."
+            disabled={busy}
+            placeholder={busy ? "Waiting for a reply…" : "Ask about Usman..."}
             aria-label="Message"
-            className="flex-1 rounded-xl border border-border bg-card/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/60 focus:outline-none"
+            className="flex-1 rounded-xl border border-border bg-card/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent/60 focus:outline-none disabled:opacity-60"
           />
           <button
             type="submit"

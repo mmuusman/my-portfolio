@@ -1,41 +1,46 @@
-import { streamText, convertToModelMessages, type UIMessage } from "ai";
+import { GoogleGenAI } from "@google/genai";
+import { NextResponse } from "next/server";
 
-export const maxDuration = 30;
-
-const SYSTEM_PROMPT = `You are "Usman Assistant", a friendly and professional AI assistant embedded on the portfolio website of Mian Muhammad Usman, a Full Stack Web Developer. You answer visitors' questions about Usman's skills, experience, and projects.
-
-Speak as Usman's assistant (e.g. "Usman built..."), stay concise (2-4 sentences unless asked for detail), and keep a warm, confident tone. If someone asks something you don't have information about, say you're not sure and suggest they use the contact form on the site. Never invent contact details, salaries, or availability specifics beyond what's below.
-
-## About Mian Muhammad Usman
-- Full Stack Web Developer with 5+ years of experience, 40+ projects shipped, and 20+ happy clients.
-- Loves the whole journey from rough sketch to shipped feature; cares deeply about performance, accessibility, and interface polish.
-- Frontend: lives in React and Next.js. Backend: builds typed APIs with Node.js and designs clean database schemas. Also writes about the craft and contributes to open source.
-
-## Core tech stack
-React, Next.js, Tailwind CSS, Node.js.
-
-## Additional skills
-TypeScript, PostgreSQL, Prisma, Docker, AWS, Git.
-
-## Selected projects
-1. Insight Analytics — real-time analytics dashboard with customizable widgets and live data streaming. Stack: Next.js, TypeScript, Charts.
-2. Nova Storefront — headless e-commerce platform with a lightning-fast checkout and CMS integration. Stack: React, Node.js, Stripe.
-3. Chatter AI — AI chat assistant with streaming responses, tools, and conversation memory. Stack: Next.js, AI SDK, Postgres.
-4. Ledger Finance — personal finance tracker with budgets, insights, and secure bank sync. Stack: React, Node.js, Prisma.
-5. Wander Trips — travel planning app with interactive maps and collaborative itineraries. Stack: Next.js, Mapbox, Tailwind.
-6. Flow Boards — kanban task manager with drag-and-drop, realtime sync, and team spaces. Stack: React, WebSockets, Node.js.
-
-## Getting in touch
-Encourage interested visitors to use the contact form in the Contact section of this site.`;
+export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  const { messages }: { messages: UIMessage[] } = await req.json();
+  try {
+    const { message } = await req.json();
 
-  const result = streamText({
-    model: "openai/gpt-4.1-mini",
-    system: SYSTEM_PROMPT,
-    messages: await convertToModelMessages(messages),
-  });
+    if (!message || typeof message !== "string" || !message.trim()) {
+      return NextResponse.json(
+        { reply: "Please type a message." },
+        { status: 400 },
+      );
+    }
 
-  return result.toUIMessageStreamResponse();
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { reply: "Backend Error: Missing API Key Configuration." },
+        { status: 500 },
+      );
+    }
+
+    const ai = new GoogleGenAI({ apiKey });
+    const response = await ai.models.generateContent({
+      model: "gemini-3-flash-preview",
+      contents: message.trim(),
+      config: {
+        systemInstruction: `Your name is Mian Muhammad Usman. You are a Full Stack Web Developer.
+Your technical skills include Next.js, Tailwind CSS, TypeScript, and Node.js.
+Always answer accurately as the developer. Keep answers concise and professional.`,
+      },
+    });
+
+    const reply = response.text?.trim();
+    return NextResponse.json({
+      reply: reply || "I couldn't process that response.",
+    });
+  } catch {
+    return NextResponse.json(
+      { reply: "Sorry, I am facing a connection issue right now." },
+      { status: 500 },
+    );
+  }
 }

@@ -1,37 +1,43 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { FormEvent, useState } from "react";
 import { CheckCircle2, Loader2, Mail, MapPin, Send } from "lucide-react";
-import { submitContact, type ContactState } from "@/app/actions";
-
-const initialState: ContactState = { status: "idle", message: "" };
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-medium text-accent-foreground transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-70"
-    >
-      {pending ? (
-        <>
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          Sending...
-        </>
-      ) : (
-        <>
-          <Send className="h-4 w-4" aria-hidden="true" />
-          Send message
-        </>
-      )}
-    </button>
-  );
-}
 
 export function Contact() {
-  const [state, formAction] = useActionState(submitContact, initialState);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
+    "idle",
+  );
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStatus("sending");
+
+    try {
+      const response = await fetch("https://formspree.io/f/mppajddp", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, email, message }),
+      });
+
+      if (!response.ok) {
+        setStatus("error");
+        return;
+      }
+
+      setName("");
+      setEmail("");
+      setMessage("");
+      setStatus("success");
+    } catch {
+      setStatus("error");
+    }
+  }
 
   return (
     <section id="contact" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-24">
@@ -64,7 +70,7 @@ export function Contact() {
           </div>
 
           <div className="p-8">
-            {state.status === "success" ? (
+            {status === "success" ? (
               <div
                 className="flex h-full flex-col items-center justify-center text-center"
                 role="status"
@@ -72,13 +78,20 @@ export function Contact() {
                 <span className="grid h-14 w-14 place-items-center rounded-full bg-emerald-500/15 text-emerald-400">
                   <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
                 </span>
-                <p className="mt-4 text-lg font-medium">Message sent!</p>
+                <p className="mt-4 text-lg font-medium">
+                  Thank you for your message!
+                </p>
                 <p className="mt-2 text-pretty text-sm text-muted">
-                  {state.message}
+                  I&apos;ll get back to you as soon as I can.
                 </p>
               </div>
             ) : (
-              <form action={formAction} className="flex flex-col gap-4" noValidate>
+              <form
+                action="https://formspree.io/f/mppajddp"
+                method="POST"
+                onSubmit={handleSubmit}
+                className="flex flex-col gap-4"
+              >
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="name" className="text-sm font-medium">
                     Name
@@ -88,12 +101,12 @@ export function Contact() {
                     name="name"
                     type="text"
                     autoComplete="name"
+                    required
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
                     placeholder="Jane Doe"
                     className="rounded-xl border border-border bg-background/60 px-4 py-3 text-sm outline-none transition-colors placeholder:text-muted/60 focus:border-accent"
                   />
-                  {state.errors?.name && (
-                    <p className="text-xs text-red-400">{state.errors.name}</p>
-                  )}
                 </div>
 
                 <div className="flex flex-col gap-1.5">
@@ -105,12 +118,12 @@ export function Contact() {
                     name="email"
                     type="email"
                     autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
                     placeholder="jane@example.com"
                     className="rounded-xl border border-border bg-background/60 px-4 py-3 text-sm outline-none transition-colors placeholder:text-muted/60 focus:border-accent"
                   />
-                  {state.errors?.email && (
-                    <p className="text-xs text-red-400">{state.errors.email}</p>
-                  )}
                 </div>
 
                 <div className="flex flex-col gap-1.5">
@@ -121,21 +134,40 @@ export function Contact() {
                     id="message"
                     name="message"
                     rows={5}
+                    required
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
                     placeholder="Tell me about your project..."
                     className="resize-none rounded-xl border border-border bg-background/60 px-4 py-3 text-sm outline-none transition-colors placeholder:text-muted/60 focus:border-accent"
                   />
-                  {state.errors?.message && (
-                    <p className="text-xs text-red-400">
-                      {state.errors.message}
-                    </p>
-                  )}
                 </div>
 
-                {state.status === "error" && !state.errors && (
-                  <p className="text-sm text-red-400">{state.message}</p>
+                {status === "error" && (
+                  <p className="text-sm text-red-400">
+                    Something went wrong. Please try again.
+                  </p>
                 )}
 
-                <SubmitButton />
+                <button
+                  type="submit"
+                  disabled={status === "sending"}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-medium text-accent-foreground transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {status === "sending" ? (
+                    <>
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" aria-hidden="true" />
+                      Send message
+                    </>
+                  )}
+                </button>
               </form>
             )}
           </div>
