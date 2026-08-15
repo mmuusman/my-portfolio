@@ -44,8 +44,8 @@ function useTypewriter(words: string[]) {
 }
 
 const socials = [
-  { label: "GitHub", href: "https://github.com", icon: Github },
-  { label: "LinkedIn", href: "https://linkedin.com", icon: Linkedin },
+  { label: "GitHub", href: "https://github.com/MMuUsman", icon: Github },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/mian-muhammad-usman-9b2919228/", icon: Linkedin },
   { label: "Email", href: "#contact", icon: Mail },
 ];
 
