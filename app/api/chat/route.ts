@@ -4,10 +4,39 @@ import { profile } from "@/data/profile";
 import { skillGroups } from "@/data/skills";
 import { roles, education, certifications } from "@/data/experience";
 import { projects } from "@/data/projects";
+import { clientId, consume } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 const MAX_MESSAGE_LENGTH = 1000;
+/** The request body only needs {"message": "..."}; anything larger is refused before parsing. */
+const MAX_BODY_BYTES = 4096;
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+function reply(text: string, status: number, headers: Record<string, string> = {}) {
+  return NextResponse.json({ reply: text }, { status, headers: { ...NO_STORE, ...headers } });
+}
+
+/** Browsers always send Origin on cross-site POSTs; refuse any that is not this site. */
+function isSameOrigin(req: Request): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return true; // non-browser clients (curl, server-side); rate limits still apply
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  try {
+    return Boolean(host) && new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+/** Removes control characters and collapses runaway whitespace. */
+function clean(text: string): string {
+  return text
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 /**
  * The assistant's knowledge comes from the same data files that render the
@@ -67,48 +96,58 @@ Website: ${profile.siteUrl}`;
 
 export async function POST(req: Request) {
   try {
-    const { message } = await req.json();
+    if (!isSameOrigin(req)) return reply("Request not allowed.", 403);
 
-    if (!message || typeof message !== "string" || !message.trim()) {
-      return NextResponse.json(
-        { reply: "Please type a message." },
-        { status: 400 },
-      );
+    if (!(req.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+      return reply("Unsupported content type.", 415);
+    }
+    const declared = Number(req.headers.get("content-length") ?? 0);
+    if (declared > MAX_BODY_BYTES) return reply("Request too large.", 413);
+
+    const raw = await req.text();
+    if (raw.length > MAX_BODY_BYTES) return reply("Request too large.", 413);
+
+    let body: unknown;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return reply("Please send a valid message.", 400);
+    }
+    const input = (body as { message?: unknown } | null)?.message;
+    const message = typeof input === "string" ? clean(input) : "";
+
+    if (!message) return reply("Please type a message.", 400);
+    if (message.length > MAX_MESSAGE_LENGTH) {
+      return reply(`Please keep your message under ${MAX_MESSAGE_LENGTH} characters.`, 400);
     }
 
-    if (message.length > MAX_MESSAGE_LENGTH) {
-      return NextResponse.json(
-        { reply: `Please keep your message under ${MAX_MESSAGE_LENGTH} characters.` },
-        { status: 400 },
-      );
+    // Abuse protection runs before any paid API call.
+    const limit = consume(clientId(req.headers));
+    if (!limit.allowed) {
+      return reply("You're sending messages too quickly. Please wait a moment and try again.", 429, {
+        "Retry-After": String(limit.retryAfterSeconds),
+      });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      return NextResponse.json(
-        { reply: "Backend Error: Missing API Key Configuration." },
-        { status: 500 },
-      );
+      return reply("Backend Error: Missing API Key Configuration.", 500);
     }
 
     const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model: "gemini-3-flash-preview",
-      contents: message.trim(),
+      contents: message,
       config: {
         systemInstruction: buildSystemInstruction(),
         maxOutputTokens: 600,
       },
     });
 
-    const reply = response.text?.trim();
-    return NextResponse.json({
-      reply: reply || "I couldn't process that response.",
-    });
+    const text = response.text?.trim();
+    return reply(text || "I couldn't process that response.", 200);
   } catch {
-    return NextResponse.json(
-      { reply: "Sorry, I am facing a connection issue right now." },
-      { status: 500 },
-    );
+    // Details are deliberately not returned to the browser.
+    return reply("Sorry, I am facing a connection issue right now.", 500);
   }
 }

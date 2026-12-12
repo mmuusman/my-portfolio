@@ -8,6 +8,10 @@ export type Project = {
   /** Add a live URL only after you have opened it and confirmed it works. */
   demo?: string;
   featured?: boolean;
+  /** Short, verifiable facts shown in the detail dialog. */
+  highlights: string[];
+  /** Top-level entries of the repository, read from its public GitHub page. */
+  files: { name: string; dir?: boolean }[];
 };
 
 /**
@@ -27,6 +31,21 @@ export const projects: Project[] = [
     repo: "https://github.com/mmuusman/rovado-ecommerce-",
     demo: "https://rovado.vercel.app/",
     featured: true,
+    highlights: [
+      "Frontend and backend live in separate folders of one repository.",
+      "Database changes are tracked as Supabase migrations.",
+      "Includes a vercel.json and is deployed on Vercel.",
+      "Live demo is online.",
+    ],
+    files: [
+      { name: "backend", dir: true },
+      { name: "frontend", dir: true },
+      { name: "scripts", dir: true },
+      { name: "supabase/migrations", dir: true },
+      { name: "vercel.json" },
+      { name: "package.json" },
+      { name: "README.md" },
+    ],
   },
   {
     slug: "my-portfolio",
@@ -35,6 +54,20 @@ export const projects: Project[] = [
       "This website: a Next.js and Tailwind CSS portfolio with a working contact form and an AI chat assistant.",
     tags: ["Next.js", "TypeScript", "Tailwind CSS"],
     repo: "https://github.com/mmuusman/my-portfolio",
+    highlights: [
+      "Built with Next.js, TypeScript and Tailwind CSS.",
+      "Contact form that delivers messages through Formspree.",
+      "AI chat assistant served by a server-side API route.",
+      "Content is driven from a small set of data files.",
+    ],
+    files: [
+      { name: "app", dir: true },
+      { name: "components", dir: true },
+      { name: "data", dir: true },
+      { name: "public", dir: true },
+      { name: "package.json" },
+      { name: "README.md" },
+    ],
   },
   {
     slug: "frontend-portfolio",
@@ -43,6 +76,20 @@ export const projects: Project[] = [
       "A responsive portfolio written from scratch in plain HTML5, CSS3 and JavaScript, with form handling, a header that changes on scroll and scroll-based section highlighting.",
     tags: ["HTML5", "CSS3", "JavaScript"],
     repo: "https://github.com/mmuusman/frontend-portfolio",
+    highlights: [
+      "Plain HTML, CSS and JavaScript with no frameworks.",
+      "Form submission handling.",
+      "Header background changes as you scroll.",
+      "Scroll-based section highlighting; MIT licensed.",
+    ],
+    files: [
+      { name: "img", dir: true },
+      { name: "index.html" },
+      { name: "style.css" },
+      { name: "script.js" },
+      { name: "LICENSE" },
+      { name: "README.md" },
+    ],
   },
   {
     slug: "ai-labs-python",
@@ -51,5 +98,17 @@ export const projects: Project[] = [
       "Artificial Intelligence lab work in Python notebooks, covering problem formulation with the 8-puzzle problem, a vacuum world simulation and Python programming exercises.",
     tags: ["Python", "Jupyter Notebook"],
     repo: "https://github.com/mmuusman/ai-labs-python",
+    highlights: [
+      "Problem formulation with the 8-puzzle problem.",
+      "A vacuum world simulation.",
+      "Python programming exercises.",
+      "Written as Jupyter notebooks.",
+    ],
+    files: [
+      { name: "Problem_Formulation_and_the_8_Puzzle_Problem.ipynb" },
+      { name: "Vacuum_World_Simulation.ipynb" },
+      { name: "Python_programming.ipynb" },
+      { name: "README.md" },
+    ],
   },
 ];

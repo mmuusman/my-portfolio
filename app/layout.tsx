@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AiChatbot } from "@/components/ai-chatbot";
+import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { profile } from "@/data/profile";
 import "./globals.css";
 
@@ -15,6 +16,14 @@ const geistMono = localFont({
   src: "./fonts/GeistMono-Variable.woff2",
   variable: "--font-geist-mono",
   weight: "100 900",
+  display: "swap",
+});
+
+const instrumentSerif = localFont({
+  src: "./fonts/InstrumentSerif-Italic.woff2",
+  variable: "--font-instrument",
+  weight: "400",
+  style: "italic",
   display: "swap",
 });
 
@@ -59,7 +68,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#070b14", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#05070d", colorScheme: "dark" };
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -74,11 +83,16 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} bg-background antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} bg-background antialiased`}>
       <body className="min-h-full bg-background text-foreground">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
-        {children}
-        <AiChatbot />
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+        <SmoothScroll>
+          {children}
+          <AiChatbot />
+        </SmoothScroll>
       </body>
     </html>
   );
