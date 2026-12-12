@@ -1,52 +1,82 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { AiChatbot } from "@/components/ai-chatbot";
+import { profile } from "@/data/profile";
 import "./globals.css";
 
-const geistSans = Geist({
+// Self-hosted Geist (SIL Open Font License) — no network request at build time.
+const geistSans = localFont({
+  src: "./fonts/Geist-Variable.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
+});
+const geistMono = localFont({
+  src: "./fonts/GeistMono-Variable.woff2",
+  variable: "--font-geist-mono",
+  weight: "100 900",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const title = `${profile.name} — Full Stack Developer & AI Integrator`;
+const description =
+  "Full Stack Developer and AI Integrator in Islamabad, Pakistan. I build modern web and mobile applications, backend systems, and practical AI-powered features with React, Next.js, Node.js and LLM APIs.";
 
 export const metadata: Metadata = {
-  title: "Mian Muhammad Usman — Full Stack Web Developer",
-  description:
-    "Portfolio of Mian Muhammad Usman, a Full Stack Web Developer building fast, accessible, and delightful web experiences with React, Next.js, Tailwind CSS, and Node.js.",
+  metadataBase: new URL(profile.siteUrl),
+  title,
+  description,
+  applicationName: `${profile.name} — Portfolio`,
   keywords: [
-    "Mian Muhammad Usman",
-    "Full Stack Web Developer",
-    "Web Developer",
-    "React",
+    profile.name,
+    "Full Stack Developer",
+    "AI Integrator",
+    "React.js",
     "Next.js",
     "Node.js",
-    "Portfolio",
+    "TypeScript",
+    "LLM API integration",
+    "RAG",
+    "Islamabad",
+    "Pakistan",
   ],
-  authors: [{ name: "Mian Muhammad Usman" }],
+  authors: [{ name: profile.name, url: profile.siteUrl }],
+  creator: profile.name,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Mian Muhammad Usman — Full Stack Web Developer",
-    description:
-      "Building fast, accessible, and delightful web experiences with React, Next.js, Tailwind CSS, and Node.js.",
+    title,
+    description,
+    url: "/",
+    siteName: `${profile.name} — Portfolio`,
+    locale: "en_US",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
+  robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#08080b",
-  colorScheme: "dark",
+export const viewport: Viewport = { themeColor: "#070b14", colorScheme: "dark" };
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: "Full Stack Developer | AI Integrator",
+  url: profile.siteUrl,
+  email: `mailto:${profile.email}`,
+  address: { "@type": "PostalAddress", addressLocality: "Islamabad", addressCountry: "PK" },
+  sameAs: [profile.github, profile.linkedin],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased bg-background`}
-    >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} bg-background antialiased`}>
+      <body className="min-h-full bg-background text-foreground">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
         {children}
         <AiChatbot />
       </body>

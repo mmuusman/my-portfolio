@@ -1,110 +1,84 @@
 import { ArrowUpRight, Github } from "lucide-react";
+import { Reveal } from "@/components/reveal";
+import { SectionHeading } from "@/components/section-heading";
+import { projects } from "@/data/projects";
+import { profile } from "@/data/profile";
 
-// GitHub API se aane wale data ki type
-type GithubRepo = {
-  id: number;
-  name: string;
-  description: string | null;
-  html_url: string;
-  homepage: string | null;
-  topics: string[];
-  language: string | null;
-};
-
-export async function Projects() {
-  // GitHub API se repositories fetch kar rahe hain
-  const response = await fetch(
-    "https://api.github.com/users/MMuUsman/repos?sort=updated&per_page=6",
-    { next: { revalidate: 3600 } }
-  );
-
-  const repos: GithubRepo[] = await response.json();
-
-  // Agar API fail ho jaye ya rate limit lag jaye
-  if (!Array.isArray(repos)) {
-    return null;
-  }
-
+export function Projects() {
   return (
-    <section id="projects" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-24">
-      <div className="mb-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="mb-3 font-mono text-sm text-accent">// github repositories</p>
-          <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            My Latest Work
-          </h2>
+    <section id="projects" className="scroll-mt-20 border-t border-border px-5 py-24 sm:px-8 sm:py-28">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <Reveal>
+            <SectionHeading eyebrow="Projects" title="Selected work.">
+              Projects from my public GitHub repositories. Each card links to its source code.
+            </SectionHeading>
+          </Reveal>
+          <Reveal>
+            <a
+              href={`${profile.github}?tab=repositories`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 py-2 text-sm text-muted transition-colors hover:text-accent"
+            >
+              All repositories <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </Reveal>
         </div>
-        <a
-          href="https://github.com/MMuUsman?tab=repositories"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-accent"
-        >
-          <Github className="h-4 w-4" aria-hidden="true" />
-          <span>View all on GitHub</span>
-          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-        </a>
-      </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {repos.map((repo) => (
-          <article
-            key={repo.id}
-            className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card/60 p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-accent/50 hover:shadow-xl hover:shadow-accent/10"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="text-lg font-semibold tracking-tight capitalize">
-                  {repo.name.replace(/-/g, " ")}
-                </h3>
-                
-                {/* Links ko ab title ke samne upar shift kar diya hai */}
-                <div className="flex shrink-0 items-center gap-3">
+        <ul className="mt-12 grid gap-5 lg:grid-cols-3">
+          {projects.map((project, index) => (
+            <Reveal
+              as="li"
+              key={project.slug}
+              delay={(index % 3) * 80}
+              className={project.featured ? "lg:col-span-3" : ""}
+            >
+              <article className="group flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/50 hover:bg-surface-2 sm:p-8">
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <p className="font-mono text-xs text-accent">{String(index + 1).padStart(2, "0")}</p>
+                    {project.featured ? (
+                      <span className="rounded-full border border-accent/40 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-accent">Featured</span>
+                    ) : null}
+                  </div>
+                  <h3 className="mt-5 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{project.title}</h3>
+                  <p className={`mt-3 text-pretty leading-7 text-muted ${project.featured ? "max-w-2xl" : ""}`}>{project.description}</p>
+                  <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
+                    {project.tags.map((tag) => (
+                      <li key={tag} className="rounded-md border border-border bg-background px-2.5 py-1 font-mono text-[12px] text-muted">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
                   <a
-                    href={repo.html_url}
+                    href={project.repo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${repo.name} source code`}
-                    className="text-muted transition-colors hover:text-accent"
+                    className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/60 hover:text-accent"
                   >
-                    <Github className="h-5 w-5" aria-hidden="true" />
+                    <Github className="h-4 w-4" aria-hidden="true" /> Source code
+                    <span className="sr-only">for {project.title} (opens in a new tab)</span>
                   </a>
-                  {repo.homepage && (
+                  {project.demo ? (
                     <a
-                      href={repo.homepage}
+                      href={project.demo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${repo.name} live demo`}
-                      className="text-muted transition-colors hover:text-accent"
+                      className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-colors hover:bg-accent-strong"
                     >
-                      <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+                      Live demo <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      <span className="sr-only">of {project.title} (opens in a new tab)</span>
                     </a>
-                  )}
+                  ) : null}
                 </div>
-              </div>
-              
-              <p className="mt-3 text-pretty text-sm leading-relaxed text-muted line-clamp-3">
-                {repo.description || "No description provided for this repository."}
-              </p>
-            </div>
-            
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {repo.language && (
-                <li className="rounded-full border border-border bg-accent/10 px-2.5 py-1 font-mono text-[11px] text-accent">
-                  {repo.language}
-                </li>
-              )}
-              {repo.topics?.slice(0, 3).map((topic) => (
-                <li
-                  key={topic}
-                  className="rounded-full border border-border bg-background/50 px-2.5 py-1 font-mono text-[11px] text-muted"
-                >
-                  {topic}
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
+              </article>
+            </Reveal>
+          ))}
+        </ul>
       </div>
     </section>
   );

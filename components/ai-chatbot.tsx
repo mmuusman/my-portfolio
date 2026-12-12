@@ -12,7 +12,7 @@ type ChatMessage = {
 const SUGGESTIONS = [
   "What's Usman's tech stack?",
   "Tell me about a project",
-  "How many years of experience?",
+  "What AI work does Usman do?",
 ];
 
 export function AiChatbot() {
@@ -96,7 +96,7 @@ export function AiChatbot() {
       </button>
 
       <div
-        className={`fixed bottom-6 right-6 z-[60] flex h-[min(34rem,calc(100dvh-3rem))] w-[min(24rem,calc(100vw-3rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-border bg-card/70 shadow-2xl shadow-black/50 backdrop-blur-2xl transition-all duration-300 ${
+        className={`fixed bottom-6 right-6 z-[60] flex h-[min(34rem,calc(100dvh-3rem))] w-[min(24rem,calc(100vw-3rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-border bg-card/95 shadow-2xl shadow-black/50 backdrop-blur-2xl transition-all duration-300 ${
           open
             ? "pointer-events-auto scale-100 opacity-100"
             : "pointer-events-none translate-y-3 scale-95 opacity-0"
@@ -104,6 +104,7 @@ export function AiChatbot() {
         role="dialog"
         aria-label="AI assistant chat"
         aria-hidden={!open}
+        inert={!open}
       >
         <div className="flex items-center justify-between border-b border-border/70 bg-background/40 px-4 py-3.5">
           <div className="flex items-center gap-3">
