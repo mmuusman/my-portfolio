@@ -1,4 +1,5 @@
 import { ArrowUp, Github, Linkedin, Mail } from "lucide-react";
+import { FooterName3D } from "@/components/footer-name-3d";
 import { navLinks, profile } from "@/data/profile";
 
 export function Footer() {
@@ -25,7 +26,7 @@ export function Footer() {
           </nav>
         </div>
 
-        <p className="serif text-gradient pointer-events-none mt-14 select-none text-center text-[clamp(3rem,13vw,9.5rem)] leading-none opacity-[0.16]" aria-hidden="true">Usman</p>
+        <FooterName3D text={profile.name} />
 
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-sm text-muted sm:flex-row">
           <p>© {year} {profile.name}. All rights reserved.</p>

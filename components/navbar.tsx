@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { Github, Linkedin, Mail, Menu, X } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useScrollControl } from "@/components/providers/smooth-scroll";
 import { navLinks, profile } from "@/data/profile";
@@ -105,8 +106,15 @@ export function Navbar() {
           }`}
         >
           <a href="#top" className="flex items-center gap-2.5 rounded-full py-1 pr-3" onClick={() => open && close()}>
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-[linear-gradient(135deg,#5eead4,#3b82f6)] font-mono text-xs font-bold text-accent-foreground" aria-hidden="true">
-              {profile.initials}
+            <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-surface ring-1 ring-accent/40 shadow-[0_0_20px_-4px_rgba(34,211,238,0.45)]">
+              <Image
+                src="/profile.jpg"
+                alt={profile.name}
+                fill
+                sizes="36px"
+                priority
+                className="scale-[1.08] rounded-full object-cover"
+              />
             </span>
             <span className="whitespace-nowrap text-sm font-semibold tracking-tight max-lg:sr-only">{profile.name}</span>
           </a>

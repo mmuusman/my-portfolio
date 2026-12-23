@@ -4,7 +4,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useRef, type ReactNode } from "react";
 
 /** 3D tilt with a moving glare. Only reacts to a mouse; touch keeps the layout flat. */
-export function Tilt({ children, className = "", max = 8 }: { children: ReactNode; className?: string; max?: number }) {
+export function Tilt({ children, className = "", max = 8, disabled = false }: { children: ReactNode; className?: string; max?: number; disabled?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
@@ -13,6 +13,14 @@ export function Tilt({ children, className = "", max = 8 }: { children: ReactNod
   const rotateY = useTransform(spx, [0, 1], [-max, max]);
   const rotateX = useTransform(spy, [0, 1], [max, -max]);
   const glare = useTransform([spx, spy], ([a, b]) => `radial-gradient(420px circle at ${(a as number) * 100}% ${(b as number) * 100}%, rgba(255,255,255,0.12), transparent 55%)`);
+
+  if (disabled) {
+    return (
+      <div className={className}>
+        <div className="relative h-full">{children}</div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ perspective: 1100 }} className={className}>

@@ -7,7 +7,7 @@ export const profile = {
   initials: "MU",
   title: "Full Stack Developer | AI Integrator",
   location: "Islamabad, Pakistan",
-  email: "mianusmandev@gmail.com",
+  email: "mianusman.dev@gmail.com",
   siteUrl: "https://mian-usman-portfolio.vercel.app",
   github: "https://github.com/mmuusman",
   linkedin: "https://www.linkedin.com/in/mianmusman/",

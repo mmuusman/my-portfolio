@@ -1,0 +1,271 @@
+.header{
+    background-color: #1f2937;
+    padding:3px;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 4px blue;
+    z-index: 1000;
+   
+}
+.navbar{
+    display:flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 10px;
+    margin: 0 auto;
+}
+.logo img{
+    width: 30px;
+    height: 30px;
+
+}
+.logo a{
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+}
+.nav-links{
+    display: flex;
+    gap: 20px;
+    list-style: none;
+    
+}
+.nav-links a {
+    font-size: 16px;
+    color: white;
+    font-weight: 500;
+    transition: transform 0.3s ease ;
+    text-decoration: none;
+}
+.nav-links a:hover{
+    color: #3b82f6;
+    transform: translateY(-3px);
+}
+.img-profile img{
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    object-fit: cover;
+  
+}
+.social-icons img{
+    width: 30px;
+    height: 30px;
+    transition: transform 0.3s ease;
+}
+.social-icons img:hover{
+    transform: translateY(-3px);
+}
+.hero-section{
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 50px;
+    padding: 80px 8%;
+}
+.hero-content{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.hero-text h5{
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 5px;   
+}
+.hero-text p{
+    font-size: 18px;
+    color:#6b7280;
+}
+.social-icons{
+    display: flex;
+    gap: 15px;
+}
+.about-section{
+    padding: 80px 8%;
+    background-color: #1f2937;
+       
+}
+.about-container{
+    display: flex;
+    justify-content: space-around;
+    align-items:center;
+    gap: 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+    background-color:  #1f2937;
+  
+}
+.about-left{
+    flex: 1;
+}
+.about-left h1{
+    font-size: 36px;
+    font-weight: 700;
+    position: relative;
+    color: white;
+    
+}
+.about-right{
+    flex: 2;
+    border-radius: 8px;
+    background-color:#2d3748;
+    padding: 30px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+.about-right p{
+    font-size: 18px;
+    color: white;
+    line-height: 1.6;
+}
+
+
+
+
+
+.contact-section {
+    padding: 80px 8%;
+    background-color: #ffffff;
+    color: #1f2937;
+}
+
+.contact-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.contact-info {
+    flex: 1;
+}
+
+.contact-info .sub-title {
+    color: #4f46e5;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.contact-info h2 {
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #1f2937;
+}
+
+.contact-info p {
+    color: #4b5563;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.info-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.info-item {
+    color: #1f2937;
+}
+
+.info-item strong {
+    color: #4f46e5;
+    margin-right: 10px;
+}
+
+.contact-form-box {
+    flex: 1;
+    background-color: #f3f4f6;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    
+}
+
+.actual-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-right: 25px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.form-group input, 
+.form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    color: #1f2937;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus, 
+.form-group textarea:focus {
+    border-color: #4f46e5;
+}
+
+.submit-btn {
+    background-color: #4f46e5;
+    color: #ffffff;
+    padding: 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.submit-btn:hover {
+    background-color: #3730a3;
+    transform: translateY(-2px);
+}
+
+
+
+
+.nav-links a.active {
+    color: #3b82f6 !important; 
+    font-weight: 700;
+    text-decoration: none !important;
+    border-bottom: none !important; 
+}
+
+
+
+
+
+.footer{
+    background-color: #1f2937;
+    padding: 20px 0;
+    text-align: center;
+    color: white;
+    width: 100%;
+    position: static;
+    margin: 0 auto;
+    
+    left: 0;
+}

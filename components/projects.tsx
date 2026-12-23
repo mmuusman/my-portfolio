@@ -20,7 +20,7 @@ export function Projects() {
     <section id="projects" className="relative px-5 py-28 sm:px-8 sm:py-36">
       <div className="mx-auto max-w-6xl">
         <SectionHeading index="03" eyebrow="Projects" title={<>Selected <span className="serif text-gradient">work</span></>}>
-          Real repositories from my GitHub. Each links to its source, and Rovado also has a live demo.
+          Real repositories from my GitHub. Click Live on any card to load and interact with the project directly inside the preview frame.
         </SectionHeading>
         <div className="mt-14 space-y-8 sm:space-y-12">
           {projects.map((project, index) => (
