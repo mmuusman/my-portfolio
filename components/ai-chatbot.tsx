@@ -91,13 +91,13 @@ export function AiChatbot() {
       >
         <span className="spin-slow absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#5eead4,#22d3ee,#3b82f6,#5eead4)]" aria-hidden="true" />
         <span className="absolute inset-0 rounded-full border border-accent/60 [animation:pulse-ring_2.4s_ease-out_infinite] motion-reduce:hidden" aria-hidden="true" />
-        <span className="relative grid h-full w-full place-items-center rounded-full bg-[#07101c] text-accent-strong">
+        <span className="relative grid h-full w-full place-items-center rounded-full bg-[var(--chatbot-btn)] text-accent-strong">
           <MessageCircle className="h-6 w-6" aria-hidden="true" />
         </span>
       </button>
 
       <div
-        className={`fixed z-[60] flex h-[min(34rem,calc(100dvh-3rem))] w-[min(24rem,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-[1.75rem] border border-accent/25 bg-[rgba(7,12,22,0.94)] shadow-[0_30px_100px_-20px_rgba(0,0,0,0.9),0_0_60px_-20px_rgba(34,211,238,0.35)] backdrop-blur-2xl transition-all duration-300 bottom-3 right-3 sm:bottom-6 sm:right-6 ${
+        className={`fixed z-[60] flex h-[min(34rem,calc(100dvh-3rem))] w-[min(24rem,calc(100vw-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-[1.75rem] border border-accent/25 bg-[var(--chatbot-bg)] shadow-[var(--shadow-strong),0_0_60px_-20px_rgba(34,211,238,0.3)] backdrop-blur-2xl transition-all duration-300 bottom-3 right-3 sm:bottom-6 sm:right-6 ${
           open
             ? "pointer-events-auto scale-100 opacity-100"
             : "pointer-events-none translate-y-3 scale-95 opacity-0"
@@ -109,7 +109,7 @@ export function AiChatbot() {
       >
         <div className="flex items-center justify-between border-b border-border/70 bg-gradient-to-r from-accent/10 to-blue/5 px-4 py-3.5">
           <div className="flex items-center gap-3">
-            <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-[linear-gradient(135deg,#5eead4,#3b82f6)] text-accent-foreground">
+            <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-[image:var(--grad)] text-accent-foreground">
               <Bot className="h-5 w-5" aria-hidden="true" />
               <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-card" />
             </span>
@@ -125,7 +125,7 @@ export function AiChatbot() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close chat"
-            className="grid h-8 w-8 place-items-center rounded-lg text-muted transition-colors hover:bg-white/5 hover:text-foreground"
+            className="grid h-8 w-8 place-items-center rounded-lg text-muted transition-colors hover:bg-[var(--subtle-hover)] hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -163,8 +163,8 @@ export function AiChatbot() {
                 <div
                   className={`max-w-[80%] whitespace-pre-wrap text-pretty rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                     isUser
-                      ? "rounded-br-md bg-[linear-gradient(135deg,#5eead4,#22d3ee)] text-accent-foreground"
-                      : "rounded-bl-md border border-border bg-background/60 text-foreground"
+                      ? "rounded-br-md bg-[image:var(--grad)] text-accent-foreground"
+                      : "rounded-bl-md border border-border bg-background/70 text-foreground"
                   }`}
                 >
                   {message.text}
@@ -240,7 +240,7 @@ export function AiChatbot() {
             type="submit"
             disabled={!input.trim() || busy}
             aria-label="Send message"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#5eead4,#22d3ee)] text-accent-foreground transition-all hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[image:var(--grad)] text-accent-foreground transition-all hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
           </button>

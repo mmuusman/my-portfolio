@@ -91,9 +91,9 @@ export function Skills() {
                     variants={{ hidden: { opacity: 0, y: 16, scale: 0.96 }, show: { opacity: 1, y: 0, scale: 1 } }}
                     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                     onPointerMove={spot}
-                    className="spotlight group flex items-center gap-4 rounded-2xl border border-border bg-white/[0.025] p-4 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-accent/40"
+                    className="spotlight group flex items-center gap-4 rounded-2xl border border-border bg-[var(--subtle-bg)] p-4 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-accent/40"
                   >
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/[0.05] text-accent transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-6deg]">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[var(--subtle-hover)] text-accent transition-transform duration-300 group-hover:scale-110 group-hover:rotate-[-6deg]">
                       <TechIcon name={item} className="h-6 w-6" />
                     </span>
                     <span className="min-w-0 text-pretty font-medium leading-snug">{item}</span>

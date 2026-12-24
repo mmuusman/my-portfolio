@@ -14,7 +14,7 @@ export function Hero() {
       <HeroParallax>
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-6">
           <div className="order-2 lg:order-1">
-            <p className="rise eyebrow inline-flex items-center gap-2 rounded-full border border-border bg-white/[0.03] px-3.5 py-1.5 backdrop-blur" style={{ "--d": 0 } as React.CSSProperties}>
+            <p className="rise eyebrow inline-flex items-center gap-2 rounded-full border border-border bg-[var(--subtle-bg)] px-3.5 py-1.5 backdrop-blur" style={{ "--d": 0 } as React.CSSProperties}>
               <span className="relative flex h-2 w-2" aria-hidden="true">
                 <span className="absolute inset-0 rounded-full bg-accent [animation:pulse-ring_2s_ease-out_infinite]" />
                 <span className="relative h-2 w-2 rounded-full bg-accent" />

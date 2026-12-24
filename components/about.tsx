@@ -57,7 +57,7 @@ export function About() {
             <ol className="mt-6 flex flex-col">
               {pipeline.map((step, i) => (
                 <li key={step.title}>
-                  <div className="spotlight flex items-center gap-4 rounded-2xl border border-border bg-white/[0.025] p-4">
+                  <div className="spotlight flex items-center gap-4 rounded-2xl border border-border bg-[var(--subtle-bg)] p-4">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent">
                       <step.icon className="h-5 w-5" aria-hidden="true" />
                     </span>

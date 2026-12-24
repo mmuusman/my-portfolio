@@ -12,7 +12,7 @@ export function Tilt({ children, className = "", max = 8, disabled = false }: { 
   const spy = useSpring(py, { stiffness: 180, damping: 18 });
   const rotateY = useTransform(spx, [0, 1], [-max, max]);
   const rotateX = useTransform(spy, [0, 1], [max, -max]);
-  const glare = useTransform([spx, spy], ([a, b]) => `radial-gradient(420px circle at ${(a as number) * 100}% ${(b as number) * 100}%, rgba(255,255,255,0.12), transparent 55%)`);
+  const glare = useTransform([spx, spy], ([a, b]) => `radial-gradient(420px circle at ${(a as number) * 100}% ${(b as number) * 100}%, var(--tilt-glare), transparent 55%)`);
 
   if (disabled) {
     return (

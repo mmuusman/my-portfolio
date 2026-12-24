@@ -5,6 +5,7 @@ import { Github, Linkedin, Mail, Menu, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useScrollControl } from "@/components/providers/smooth-scroll";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { navLinks, profile } from "@/data/profile";
 
 export function Navbar() {
@@ -102,7 +103,9 @@ export function Navbar() {
         <nav
           aria-label="Primary"
           className={`flex w-full max-w-5xl items-center justify-between gap-2 rounded-full border py-2 pl-3 pr-2 transition-[background-color,border-color,box-shadow] duration-500 sm:pl-4 ${
-            scrolled || open ? "border-border bg-[rgba(8,13,24,0.78)] shadow-[0_18px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl" : "border-transparent bg-transparent"
+            scrolled || open
+              ? "border-border bg-[var(--nav-scrolled)] shadow-[var(--nav-shadow)] backdrop-blur-xl"
+              : "border-transparent bg-transparent"
           }`}
         >
           <a href="#top" className="flex items-center gap-2.5 rounded-full py-1 pr-3" onClick={() => open && close()}>
@@ -133,21 +136,22 @@ export function Navbar() {
                   {link.label}
                 </a>
                 {highlighted === link.id ? (
-                  <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full border border-white/10 bg-white/[0.07]" transition={{ type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />
+                  <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full border border-[var(--subtle-border)] bg-[var(--subtle-hover)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} aria-hidden="true" />
                 ) : null}
                 {active === link.id ? <span className="absolute bottom-0.5 left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_2px_rgba(34,211,238,0.8)]" aria-hidden="true" /> : null}
               </li>
             ))}
           </ul>
 
-          <div className="flex items-center gap-1">
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" className="hidden h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-white/5 hover:text-accent md:grid">
+          <div className="flex items-center gap-1.5">
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" className="hidden h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-[var(--subtle-hover)] hover:text-accent md:grid">
               <Github className="h-[18px] w-[18px]" aria-hidden="true" />
             </a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" className="hidden h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-white/5 hover:text-accent md:grid">
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" className="hidden h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-[var(--subtle-hover)] hover:text-accent md:grid">
               <Linkedin className="h-[18px] w-[18px]" aria-hidden="true" />
             </a>
-            <a href="#contact" className="btn-primary ml-1 !hidden !min-h-10 !px-4 !text-[13px] md:!inline-flex">Hire me</a>
+            <ThemeToggle />
+            <a href="#contact" className="btn-primary ml-0.5 !hidden !min-h-10 !px-4 !text-[13px] md:!inline-flex">Hire me</a>
             <button
               ref={toggleRef}
               type="button"
@@ -155,7 +159,7 @@ export function Navbar() {
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
               onClick={() => (open ? close() : setOpen(true))}
-              className="relative z-[60] grid h-11 w-11 place-items-center rounded-full border border-border bg-white/[0.04] text-foreground md:hidden"
+              className="relative z-[60] grid h-11 w-11 place-items-center rounded-full border border-border bg-[var(--subtle-bg)] text-foreground md:hidden"
             >
               {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>
@@ -176,7 +180,7 @@ export function Navbar() {
             animate={{ clipPath: "circle(150% at calc(100% - 2.2rem) 2.2rem)" }}
             exit={{ clipPath: "circle(0% at calc(100% - 2.2rem) 2.2rem)" }}
             transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 z-[65] flex flex-col overflow-y-auto bg-[#05070d] px-6 pb-8 pt-28 md:hidden"
+            className="fixed inset-0 z-[65] flex flex-col overflow-y-auto bg-[var(--menu-bg)] px-6 pb-8 pt-28 md:hidden"
           >
             <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
             <ul className="relative space-y-1">

@@ -13,6 +13,7 @@ import {
   LineBasicMaterial,
   LineLoop,
   LineSegments,
+  NormalBlending,
   PerspectiveCamera,
   Points,
   PointsMaterial,
@@ -82,7 +83,8 @@ export default function HeroScene() {
     // Network sphere: wireframe + nodes
     const ico = track(new IcosahedronGeometry(3.1, small ? 1 : 2));
     const wireGeometry = track(new WireframeGeometry(ico));
-    const wire = new LineSegments(wireGeometry, track(new LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.2, blending: AdditiveBlending, depthWrite: false })));
+    const wireMaterial = track(new LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.2, blending: AdditiveBlending, depthWrite: false }));
+    const wire = new LineSegments(wireGeometry, wireMaterial);
     spin.add(wire);
 
     const positions = ico.getAttribute("position");
@@ -100,7 +102,8 @@ export default function HeroScene() {
     }
     const nodeGeometry = track(new BufferGeometry());
     nodeGeometry.setAttribute("position", new Float32BufferAttribute(unique, 3));
-    const nodes = new Points(nodeGeometry, track(new PointsMaterial({ size: 0.16, map: spriteTexture, color: 0x67e8f9, transparent: true, opacity: 0.9, depthWrite: false, blending: AdditiveBlending })));
+    const nodeMaterial = track(new PointsMaterial({ size: 0.16, map: spriteTexture, color: 0x67e8f9, transparent: true, opacity: 0.9, depthWrite: false, blending: AdditiveBlending }));
+    const nodes = new Points(nodeGeometry, nodeMaterial);
     spin.add(nodes);
 
     // Brighter "active" nodes that pulse (every 6th vertex)
@@ -113,11 +116,12 @@ export default function HeroScene() {
 
     // Orbit rings with a satellite each (the layers around the core)
     const ringSpecs = [
-      { r: 3.9, tiltX: 1.25, tiltZ: 0.2, color: 0x22d3ee, speed: 0.5 },
-      { r: 4.4, tiltX: 0.55, tiltZ: -0.7, color: 0x60a5fa, speed: -0.38 },
-      { r: 4.9, tiltX: 1.5, tiltZ: 1.0, color: 0x5eead4, speed: 0.28 },
+      { r: 3.9, tiltX: 1.25, tiltZ: 0.2, dark: 0x22d3ee, light: 0x0891b2, speed: 0.5 },
+      { r: 4.4, tiltX: 0.55, tiltZ: -0.7, dark: 0x60a5fa, light: 0x2563eb, speed: -0.38 },
+      { r: 4.9, tiltX: 1.5, tiltZ: 1.0, dark: 0x5eead4, light: 0x0f766e, speed: 0.28 },
     ];
     const satellites: { points: Points; speed: number; r: number; phase: number }[] = [];
+    const ringMaterials: { line: LineBasicMaterial; sat: PointsMaterial; dark: number; light: number }[] = [];
     ringSpecs.forEach((spec, index) => {
       const holder = new Group();
       holder.rotation.x = spec.tiltX;
@@ -130,13 +134,16 @@ export default function HeroScene() {
       }
       const ringGeometry = track(new BufferGeometry());
       ringGeometry.setAttribute("position", new BufferAttribute(new Float32Array(ringPoints), 3));
-      holder.add(new LineLoop(ringGeometry, track(new LineBasicMaterial({ color: spec.color, transparent: true, opacity: 0.28, blending: AdditiveBlending, depthWrite: false }))));
+      const lineMat = track(new LineBasicMaterial({ color: spec.dark, transparent: true, opacity: 0.28, blending: AdditiveBlending, depthWrite: false }));
+      holder.add(new LineLoop(ringGeometry, lineMat));
 
       const satGeometry = track(new BufferGeometry());
       satGeometry.setAttribute("position", new BufferAttribute(new Float32Array([spec.r, 0, 0]), 3));
-      const sat = new Points(satGeometry, track(new PointsMaterial({ size: 0.5, map: spriteTexture, color: new Color(spec.color), transparent: true, depthWrite: false, blending: AdditiveBlending })));
+      const satMat = track(new PointsMaterial({ size: 0.5, map: spriteTexture, color: new Color(spec.dark), transparent: true, depthWrite: false, blending: AdditiveBlending }));
+      const sat = new Points(satGeometry, satMat);
       holder.add(sat);
       satellites.push({ points: sat, speed: spec.speed, r: spec.r, phase: index * 2.1 });
+      ringMaterials.push({ line: lineMat, sat: satMat, dark: spec.dark, light: spec.light });
       spin.add(holder);
     });
 
@@ -153,8 +160,57 @@ export default function HeroScene() {
     }
     const particleGeometry = track(new BufferGeometry());
     particleGeometry.setAttribute("position", new BufferAttribute(particlePositions, 3));
-    const particles = new Points(particleGeometry, track(new PointsMaterial({ size: 0.11, map: spriteTexture, color: 0x93c5fd, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending })));
+    const particleMaterial = track(new PointsMaterial({ size: 0.11, map: spriteTexture, color: 0x93c5fd, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending }));
+    const particles = new Points(particleGeometry, particleMaterial);
     scene.add(particles);
+
+    // Apply light/dark palette dynamically
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const getIsDark = () => {
+      const attr = document.documentElement.dataset.theme;
+      if (attr === "light") return false;
+      if (attr === "dark") return true;
+      return mq.matches;
+    };
+    const applyTheme = () => {
+      const dark = getIsDark();
+      const blending = dark ? AdditiveBlending : NormalBlending;
+      wireMaterial.color.setHex(dark ? 0x22d3ee : 0x0891b2);
+      wireMaterial.opacity = dark ? 0.2 : 0.28;
+      wireMaterial.blending = blending;
+      wireMaterial.needsUpdate = true;
+
+      nodeMaterial.color.setHex(dark ? 0x67e8f9 : 0x0891b2);
+      nodeMaterial.opacity = dark ? 0.9 : 0.72;
+      nodeMaterial.blending = blending;
+      nodeMaterial.needsUpdate = true;
+
+      activeMaterial.color.setHex(dark ? 0x5eead4 : 0x0f766e);
+      activeMaterial.blending = blending;
+      activeMaterial.needsUpdate = true;
+
+      particleMaterial.color.setHex(dark ? 0x93c5fd : 0x2563eb);
+      particleMaterial.opacity = dark ? 0.55 : 0.35;
+      particleMaterial.blending = blending;
+      particleMaterial.needsUpdate = true;
+
+      ringMaterials.forEach((rm) => {
+        rm.line.color.setHex(dark ? rm.dark : rm.light);
+        rm.line.opacity = dark ? 0.28 : 0.32;
+        rm.line.blending = blending;
+        rm.line.needsUpdate = true;
+
+        rm.sat.color.setHex(dark ? rm.dark : rm.light);
+        rm.sat.blending = blending;
+        rm.sat.needsUpdate = true;
+      });
+
+      if (reduceMotion) renderer.render(scene, camera);
+    };
+    applyTheme();
+    const themeObserver = new MutationObserver(applyTheme);
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    mq.addEventListener("change", applyTheme);
 
     // Sizing
     const resize = () => {
@@ -234,6 +290,8 @@ export default function HeroScene() {
       cancelAnimationFrame(frame);
       intersection.disconnect();
       resizeObserver.disconnect();
+      themeObserver.disconnect();
+      mq.removeEventListener("change", applyTheme);
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", onVisibility);
       disposables.forEach((d) => d.dispose());

@@ -10,6 +10,7 @@ import {
   LinearFilter,
   Mesh,
   MeshBasicMaterial,
+  NormalBlending,
   PerspectiveCamera,
   PlaneGeometry,
   Points,
@@ -96,12 +97,20 @@ export function FooterName3D({ text }: Props) {
       const texHeight = 360;
 
       // Helper to paint the full name with a crisp gradient or solid depth tint.
-      const drawWordCanvas = (mode: "front" | "depth") => {
-        const c = document.createElement("canvas");
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const getIsDark = () => {
+        const attr = document.documentElement.dataset.theme;
+        if (attr === "light") return false;
+        if (attr === "dark") return true;
+        return mq.matches;
+      };
+
+      const paintWordCanvas = (c: HTMLCanvasElement, mode: "front" | "depth", dark: boolean) => {
         c.width = texWidth;
         c.height = texHeight;
         const ctx = c.getContext("2d");
         if (!ctx) return c;
+        ctx.clearRect(0, 0, texWidth, texHeight);
 
         // Dynamically fit text inside canvas width with generous breathing room.
         let fontSize = 210;
@@ -118,30 +127,45 @@ export function FooterName3D({ text }: Props) {
 
         if (mode === "front") {
           const grad = ctx.createLinearGradient(texWidth * 0.08, 0, texWidth * 0.92, texHeight);
-          grad.addColorStop(0, "#5eead4");
-          grad.addColorStop(0.45, "#22d3ee");
-          grad.addColorStop(1, "#60a5fa");
-          ctx.shadowColor = "rgba(34, 211, 238, 0.55)";
-          ctx.shadowBlur = 22;
+          if (dark) {
+            grad.addColorStop(0, "#5eead4");
+            grad.addColorStop(0.45, "#22d3ee");
+            grad.addColorStop(1, "#60a5fa");
+            ctx.shadowColor = "rgba(34, 211, 238, 0.55)";
+            ctx.shadowBlur = 22;
+          } else {
+            grad.addColorStop(0, "#0f766e");
+            grad.addColorStop(0.48, "#0891b2");
+            grad.addColorStop(1, "#1d4ed8");
+            ctx.shadowColor = "rgba(8, 145, 178, 0.25)";
+            ctx.shadowBlur = 14;
+          }
           ctx.fillStyle = grad;
           ctx.fillText(text, texWidth / 2, texHeight / 2 + 8);
           ctx.shadowBlur = 0;
-          ctx.strokeStyle = "rgba(234, 242, 255, 0.42)";
+          ctx.strokeStyle = dark ? "rgba(234, 242, 255, 0.42)" : "rgba(11, 18, 32, 0.14)";
           ctx.lineWidth = 1.6;
           ctx.strokeText(text, texWidth / 2, texHeight / 2 + 8);
         } else {
           const grad = ctx.createLinearGradient(texWidth * 0.08, 0, texWidth * 0.92, texHeight);
-          grad.addColorStop(0, "#0f766e");
-          grad.addColorStop(0.5, "#0891b2");
-          grad.addColorStop(1, "#1d4ed8");
+          if (dark) {
+            grad.addColorStop(0, "#0f766e");
+            grad.addColorStop(0.5, "#0891b2");
+            grad.addColorStop(1, "#1d4ed8");
+          } else {
+            grad.addColorStop(0, "#99f6e4");
+            grad.addColorStop(0.5, "#a5f3fc");
+            grad.addColorStop(1, "#bfdbfe");
+          }
           ctx.fillStyle = grad;
           ctx.fillText(text, texWidth / 2, texHeight / 2 + 8);
         }
         return c;
       };
 
-      const frontCanvas = drawWordCanvas("front");
-      const depthCanvas = drawWordCanvas("depth");
+      const initialDark = getIsDark();
+      const frontCanvas = paintWordCanvas(document.createElement("canvas"), "front", initialDark);
+      const depthCanvas = paintWordCanvas(document.createElement("canvas"), "depth", initialDark);
 
       const frontTex = track(new CanvasTexture(frontCanvas));
       frontTex.minFilter = LinearFilter;
@@ -247,15 +271,31 @@ export function FooterName3D({ text }: Props) {
         new PointsMaterial({
           size: small ? 0.14 : 0.125,
           map: spriteTex,
-          color: 0x67e8f9,
+          color: initialDark ? 0x67e8f9 : 0x0891b2,
           transparent: true,
-          opacity: 0.72,
+          opacity: initialDark ? 0.72 : 0.5,
           depthWrite: false,
-          blending: AdditiveBlending,
+          blending: initialDark ? AdditiveBlending : NormalBlending,
         }),
       );
       const particles = new Points(particleGeo, particleMat);
       root.add(particles);
+
+      const applyTheme = () => {
+        const dark = getIsDark();
+        paintWordCanvas(frontCanvas, "front", dark);
+        paintWordCanvas(depthCanvas, "depth", dark);
+        frontTex.needsUpdate = true;
+        depthTex.needsUpdate = true;
+        particleMat.color.setHex(dark ? 0x67e8f9 : 0x0891b2);
+        particleMat.opacity = dark ? 0.72 : 0.5;
+        particleMat.blending = dark ? AdditiveBlending : NormalBlending;
+        particleMat.needsUpdate = true;
+        if (renderer) renderer.render(scene, camera);
+      };
+      const themeObserver = new MutationObserver(applyTheme);
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      mq.addEventListener("change", applyTheme);
 
       // Fit camera distance dynamically so the full name always stays nicely framed
       const fit = () => {
@@ -355,6 +395,8 @@ export function FooterName3D({ text }: Props) {
       document.addEventListener("visibilitychange", onVisibility);
 
       removeListeners = () => {
+        themeObserver.disconnect();
+        mq.removeEventListener("change", applyTheme);
         window.removeEventListener("pointermove", onPointerMove);
         document.removeEventListener("pointerleave", onPointerLeave);
         document.removeEventListener("visibilitychange", onVisibility);

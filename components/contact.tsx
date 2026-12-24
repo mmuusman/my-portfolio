@@ -23,7 +23,7 @@ function validate(values: { name: string; email: string; message: string }): Err
 
 /** Floating-label field. The label sits over the input until it is focused or filled. */
 const fieldBase =
-  "peer w-full rounded-2xl border bg-white/[0.03] px-4 pb-2.5 pt-6 text-base text-foreground outline-none transition-[border-color,background-color,box-shadow] placeholder-transparent focus:border-accent focus:bg-accent/[0.04] focus:shadow-[0_0_0_4px_rgba(34,211,238,0.10)]";
+  "peer w-full rounded-2xl border bg-[var(--subtle-bg)] px-4 pb-2.5 pt-6 text-base text-foreground outline-none transition-[border-color,background-color,box-shadow] placeholder-transparent focus:border-accent focus:bg-accent/[0.05] focus:shadow-[0_0_0_4px_rgba(34,211,238,0.12)]";
 const labelBase =
   "pointer-events-none absolute left-4 top-2 text-xs text-muted transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-xs peer-focus:text-accent";
 
@@ -79,7 +79,7 @@ export function Contact() {
     }
   }
 
-  const linkClass = "group flex items-center gap-4 rounded-2xl border border-border bg-white/[0.025] p-4 transition-colors hover:border-accent/40";
+  const linkClass = "group flex items-center gap-4 rounded-2xl border border-border bg-[var(--subtle-bg)] p-4 transition-colors hover:border-accent/40";
 
   return (
     <section id="contact" className="relative px-5 py-28 sm:px-8 sm:py-36">
@@ -94,7 +94,7 @@ export function Contact() {
               <div className={linkClass}>
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent"><Mail className="h-5 w-5" aria-hidden="true" /></span>
                 <a href={`mailto:${profile.email}`} className="min-w-0 flex-1 break-all text-sm font-medium transition-colors hover:text-accent-strong sm:text-base">{profile.email}</a>
-                <button type="button" onClick={copyEmail} aria-label={copied ? "Email copied" : "Copy email address"} className="grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-white/5 hover:text-accent">
+                <button type="button" onClick={copyEmail} aria-label={copied ? "Email copied" : "Copy email address"} className="grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-[var(--subtle-hover)] hover:text-accent">
                   {copied ? <Check className="h-4 w-4 text-teal" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
                 </button>
                 <span className="sr-only" role="status">{copied ? "Email address copied" : ""}</span>

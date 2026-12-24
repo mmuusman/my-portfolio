@@ -1,18 +1,215 @@
 @import "tailwindcss";
 
 :root {
-  --background: #05070d;
-  --surface: #0a1020;
-  --surface-2: #0e1628;
-  --foreground: #eaf2ff;
-  --muted: #94a3bd;
-  --border: rgba(148, 163, 189, 0.16);
-  --accent: #22d3ee;
-  --accent-strong: #67e8f9;
-  --accent-foreground: #031014;
-  --teal: #2dd4bf;
-  --blue: #3b82f6;
-  --grad: linear-gradient(110deg, #5eead4 0%, #22d3ee 45%, #60a5fa 100%);
+  color-scheme: light dark;
+
+  /* Default light palette tokens */
+  --background-light: #f4f7fb;
+  --surface-light: #ffffff;
+  --surface-2-light: #e9f0f7;
+  --foreground-light: #0b1220;
+  --muted-light: #475870;
+  --border-light: rgba(15, 23, 42, 0.12);
+  --accent-light: #0891b2;
+  --accent-strong-light: #0e7490;
+  --accent-foreground-light: #ffffff;
+  --teal-light: #0f766e;
+  --blue-light: #2563eb;
+  --grad-light: linear-gradient(110deg, #0d9488 0%, #0891b2 48%, #2563eb 100%);
+  --glass-bg-light: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.68));
+  --glass-solid-bg-light: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(244, 247, 251, 0.96));
+  --nav-scrolled-light: rgba(255, 255, 255, 0.84);
+  --nav-shadow-light: 0 18px 50px -22px rgba(15, 23, 42, 0.18);
+  --menu-bg-light: #f4f7fb;
+  --dialog-bg-light: #ffffff;
+  --preview-bg-light: #f0f5fa;
+  --preview-bar-light: #e6edf5;
+  --preview-panel-light: #ffffff;
+  --subtle-bg-light: rgba(15, 23, 42, 0.035);
+  --subtle-hover-light: rgba(15, 23, 42, 0.07);
+  --subtle-border-light: rgba(15, 23, 42, 0.10);
+  --grid-line-light: rgba(15, 23, 42, 0.065);
+  --spotlight-light: rgba(8, 145, 178, 0.11);
+  --chatbot-bg-light: rgba(255, 255, 255, 0.95);
+  --chatbot-btn-light: #ffffff;
+  --backdrop-light: rgba(15, 23, 42, 0.42);
+  --shadow-strong-light: 0 30px 90px -24px rgba(15, 23, 42, 0.25);
+  --btn-shadow-light: 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 10px 30px -10px rgba(8, 145, 178, 0.48);
+  --btn-shadow-hover-light: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 14px 40px -8px rgba(8, 145, 178, 0.65);
+
+  /* Dark palette tokens */
+  --background-dark: #05070d;
+  --surface-dark: #0a1020;
+  --surface-2-dark: #0e1628;
+  --foreground-dark: #eaf2ff;
+  --muted-dark: #94a3bd;
+  --border-dark: rgba(148, 163, 189, 0.16);
+  --accent-dark: #22d3ee;
+  --accent-strong-dark: #67e8f9;
+  --accent-foreground-dark: #031014;
+  --teal-dark: #2dd4bf;
+  --blue-dark: #3b82f6;
+  --grad-dark: linear-gradient(110deg, #5eead4 0%, #22d3ee 45%, #60a5fa 100%);
+  --glass-bg-dark: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  --glass-solid-bg-dark: linear-gradient(180deg, rgba(14, 22, 40, 0.92), rgba(8, 13, 24, 0.92));
+  --nav-scrolled-dark: rgba(8, 13, 24, 0.78);
+  --nav-shadow-dark: 0 18px 60px -20px rgba(0, 0, 0, 0.8);
+  --menu-bg-dark: #05070d;
+  --dialog-bg-dark: #080d18;
+  --preview-bg-dark: #060a14;
+  --preview-bar-dark: #070c18;
+  --preview-panel-dark: #0b1222;
+  --subtle-bg-dark: rgba(255, 255, 255, 0.03);
+  --subtle-hover-dark: rgba(255, 255, 255, 0.07);
+  --subtle-border-dark: rgba(255, 255, 255, 0.10);
+  --grid-line-dark: rgba(148, 163, 189, 0.07);
+  --spotlight-dark: rgba(34, 211, 238, 0.16);
+  --chatbot-bg-dark: rgba(7, 12, 22, 0.94);
+  --chatbot-btn-dark: #07101c;
+  --backdrop-dark: rgba(3, 6, 12, 0.72);
+  --shadow-strong-dark: 0 40px 120px -20px rgba(0, 0, 0, 0.9);
+  --btn-shadow-dark: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 10px 40px -10px rgba(34, 211, 238, 0.65);
+  --btn-shadow-hover-dark: 0 0 0 1px rgba(255, 255, 255, 0.3) inset, 0 14px 50px -8px rgba(34, 211, 238, 0.9);
+
+  /* Active tokens (default light, switched cleanly for dark / override) */
+  --background: var(--background-light);
+  --surface: var(--surface-light);
+  --surface-2: var(--surface-2-light);
+  --foreground: var(--foreground-light);
+  --muted: var(--muted-light);
+  --border: var(--border-light);
+  --accent: var(--accent-light);
+  --accent-strong: var(--accent-strong-light);
+  --accent-foreground: var(--accent-foreground-light);
+  --teal: var(--teal-light);
+  --blue: var(--blue-light);
+  --grad: var(--grad-light);
+  --glass-bg: var(--glass-bg-light);
+  --glass-solid-bg: var(--glass-solid-bg-light);
+  --nav-scrolled: var(--nav-scrolled-light);
+  --nav-shadow: var(--nav-shadow-light);
+  --menu-bg: var(--menu-bg-light);
+  --dialog-bg: var(--dialog-bg-light);
+  --preview-bg: var(--preview-bg-light);
+  --preview-bar: var(--preview-bar-light);
+  --preview-panel: var(--preview-panel-light);
+  --subtle-bg: var(--subtle-bg-light);
+  --subtle-hover: var(--subtle-hover-light);
+  --subtle-border: var(--subtle-border-light);
+  --grid-line: var(--grid-line-light);
+  --spotlight: var(--spotlight-light);
+  --chatbot-bg: var(--chatbot-bg-light);
+  --chatbot-btn: var(--chatbot-btn-light);
+  --backdrop: var(--backdrop-light);
+  --shadow-strong: var(--shadow-strong-light);
+  --btn-shadow: var(--btn-shadow-light);
+  --btn-shadow-hover: var(--btn-shadow-hover-light);
+  --cursor-blend: normal;
+  --noise-opacity: 0.02;
+  --stage-glow-1: rgba(8, 145, 178, 0.11);
+  --stage-glow-2: rgba(37, 99, 235, 0.09);
+  --stage-glow-3: rgba(13, 148, 136, 0.08);
+  --cover-icon-bg: rgba(255, 255, 255, 0.88);
+  --tilt-glare: rgba(8, 145, 178, 0.10);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: var(--background-dark);
+  --surface: var(--surface-dark);
+  --surface-2: var(--surface-2-dark);
+  --foreground: var(--foreground-dark);
+  --muted: var(--muted-dark);
+  --border: var(--border-dark);
+  --accent: var(--accent-dark);
+  --accent-strong: var(--accent-strong-dark);
+  --accent-foreground: var(--accent-foreground-dark);
+  --teal: var(--teal-dark);
+  --blue: var(--blue-dark);
+  --grad: var(--grad-dark);
+  --glass-bg: var(--glass-bg-dark);
+  --glass-solid-bg: var(--glass-solid-bg-dark);
+  --nav-scrolled: var(--nav-scrolled-dark);
+  --nav-shadow: var(--nav-shadow-dark);
+  --menu-bg: var(--menu-bg-dark);
+  --dialog-bg: var(--dialog-bg-dark);
+  --preview-bg: var(--preview-bg-dark);
+  --preview-bar: var(--preview-bar-dark);
+  --preview-panel: var(--preview-panel-dark);
+  --subtle-bg: var(--subtle-bg-dark);
+  --subtle-hover: var(--subtle-hover-dark);
+  --subtle-border: var(--subtle-border-dark);
+  --grid-line: var(--grid-line-dark);
+  --spotlight: var(--spotlight-dark);
+  --chatbot-bg: var(--chatbot-bg-dark);
+  --chatbot-btn: var(--chatbot-btn-dark);
+  --backdrop: var(--backdrop-dark);
+  --shadow-strong: var(--shadow-strong-dark);
+  --btn-shadow: var(--btn-shadow-dark);
+  --btn-shadow-hover: var(--btn-shadow-hover-dark);
+  --cursor-blend: screen;
+  --noise-opacity: 0.035;
+  --stage-glow-1: rgba(34, 211, 238, 0.11);
+  --stage-glow-2: rgba(59, 130, 246, 0.09);
+  --stage-glow-3: rgba(45, 212, 191, 0.07);
+  --cover-icon-bg: rgba(6, 16, 28, 0.90);
+  --tilt-glare: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: var(--background-dark);
+    --surface: var(--surface-dark);
+    --surface-2: var(--surface-2-dark);
+    --foreground: var(--foreground-dark);
+    --muted: var(--muted-dark);
+    --border: var(--border-dark);
+    --accent: var(--accent-dark);
+    --accent-strong: var(--accent-strong-dark);
+    --accent-foreground: var(--accent-foreground-dark);
+    --teal: var(--teal-dark);
+    --blue: var(--blue-dark);
+    --grad: var(--grad-dark);
+    --glass-bg: var(--glass-bg-dark);
+    --glass-solid-bg: var(--glass-solid-bg-dark);
+    --nav-scrolled: var(--nav-scrolled-dark);
+    --nav-shadow: var(--nav-shadow-dark);
+    --menu-bg: var(--menu-bg-dark);
+    --dialog-bg: var(--dialog-bg-dark);
+    --preview-bg: var(--preview-bg-dark);
+    --preview-bar: var(--preview-bar-dark);
+    --preview-panel: var(--preview-panel-dark);
+    --subtle-bg: var(--subtle-bg-dark);
+    --subtle-hover: var(--subtle-hover-dark);
+    --subtle-border: var(--subtle-border-dark);
+    --grid-line: var(--grid-line-dark);
+    --spotlight: var(--spotlight-dark);
+    --chatbot-bg: var(--chatbot-bg-dark);
+    --chatbot-btn: var(--chatbot-btn-dark);
+    --backdrop: var(--backdrop-dark);
+    --shadow-strong: var(--shadow-strong-dark);
+    --btn-shadow: var(--btn-shadow-dark);
+    --btn-shadow-hover: var(--btn-shadow-hover-dark);
+    --cursor-blend: screen;
+    --noise-opacity: 0.035;
+    --stage-glow-1: rgba(34, 211, 238, 0.11);
+    --stage-glow-2: rgba(59, 130, 246, 0.09);
+    --stage-glow-3: rgba(45, 212, 191, 0.07);
+    --cover-icon-bg: rgba(6, 16, 28, 0.90);
+    --tilt-glare: rgba(255, 255, 255, 0.12);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
 }
 
 @theme inline {
@@ -70,13 +267,14 @@ body {
 
 /* ---------- Surfaces ---------- */
 .glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  background: var(--glass-bg);
   border: 1px solid var(--border);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 10px 30px -22px rgba(15, 23, 42, 0.25);
 }
 .glass-solid {
-  background: linear-gradient(180deg, rgba(14, 22, 40, 0.92), rgba(8, 13, 24, 0.92));
+  background: var(--glass-solid-bg);
   border: 1px solid var(--border);
 }
 /* Cursor-following spotlight inside a card (set --mx / --my from JS) */
@@ -87,7 +285,7 @@ body {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(34, 211, 238, 0.16), transparent 60%);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), var(--spotlight), transparent 60%);
   opacity: 0;
   transition: opacity 0.35s;
   pointer-events: none;
@@ -113,16 +311,16 @@ body {
 .btn-primary {
   color: var(--accent-foreground);
   background-image: var(--grad);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 10px 40px -10px rgba(34, 211, 238, 0.65);
+  box-shadow: var(--btn-shadow);
 }
-.btn-primary:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3) inset, 0 14px 50px -8px rgba(34, 211, 238, 0.9); }
+.btn-primary:hover { box-shadow: var(--btn-shadow-hover); }
 .btn-ghost {
   color: var(--foreground);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--subtle-bg);
   border: 1px solid var(--border);
   backdrop-filter: blur(10px);
 }
-.btn-ghost:hover { border-color: rgba(34, 211, 238, 0.6); color: var(--accent-strong); background: rgba(34, 211, 238, 0.06); }
+.btn-ghost:hover { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent-strong); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 
 /* ---------- Page background ---------- */
 .bg-stage {
@@ -131,15 +329,15 @@ body {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(900px 620px at 85% -5%, rgba(34, 211, 238, 0.11), transparent 60%),
-    radial-gradient(800px 600px at -10% 40%, rgba(59, 130, 246, 0.09), transparent 60%),
-    radial-gradient(700px 500px at 60% 110%, rgba(45, 212, 191, 0.07), transparent 60%),
+    radial-gradient(900px 620px at 85% -5%, var(--stage-glow-1), transparent 60%),
+    radial-gradient(800px 600px at -10% 40%, var(--stage-glow-2), transparent 60%),
+    radial-gradient(700px 500px at 60% 110%, var(--stage-glow-3), transparent 60%),
     var(--background);
 }
 .bg-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 189, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 189, 0.07) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 75% 65% at 55% 35%, #000 30%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 75% 65% at 55% 35%, #000 30%, transparent 100%);
@@ -149,7 +347,7 @@ body {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.035;
+  opacity: var(--noise-opacity);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -160,7 +358,7 @@ body {
   z-index: 100;
   display: grid;
   place-items: center;
-  background: #05070d;
+  background: var(--background);
   pointer-events: none;
   animation: intro-out 0.65s cubic-bezier(0.76, 0, 0.24, 1) 0.8s forwards;
 }
@@ -193,13 +391,13 @@ body {
 
 /* ---------- Custom cursor (fine pointers only) ---------- */
 .cursor-ring, .cursor-dot { position: fixed; top: 0; left: 0; z-index: 90; pointer-events: none; border-radius: 999px; }
-.cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1px solid rgba(34, 211, 238, 0.55); mix-blend-mode: screen; }
+.cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); mix-blend-mode: var(--cursor-blend); }
 .cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--accent-strong); }
 
 /* ---------- Misc ---------- */
 .scrollbar-none { scrollbar-width: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
-dialog::backdrop { background: rgba(3, 6, 12, 0.72); backdrop-filter: blur(6px); }
+dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(6px); }
 
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }

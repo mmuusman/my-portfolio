@@ -75,7 +75,7 @@ export function HeroVisual({ children }: { children: ReactNode }) {
       <motion.div style={{ x: photoX, y: photoY }} className="absolute inset-[20%]">
         <div className="relative h-full w-full rounded-full p-[4px]">
           <div className="spin-slow absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#5eead4,#22d3ee,#3b82f6,transparent_60%,#5eead4)] opacity-90" aria-hidden="true" />
-          <div className="absolute -inset-[6px] rounded-full border border-white/10" aria-hidden="true" />
+          <div className="absolute -inset-[6px] rounded-full border border-[var(--subtle-border)]" aria-hidden="true" />
           <div className="relative h-full w-full overflow-hidden rounded-full bg-background">
             {children}
           </div>

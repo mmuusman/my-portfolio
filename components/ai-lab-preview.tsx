@@ -161,7 +161,7 @@ export function AiLabPreview() {
   return (
     <div
       data-lenis-prevent
-      className="flex h-full w-full flex-col overflow-hidden bg-[#060a14] p-3 text-foreground sm:p-4"
+      className="flex h-full w-full flex-col overflow-hidden bg-[var(--preview-bg)] p-3 text-foreground sm:p-4"
     >
       <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
         <div className="flex gap-1.5" role="tablist" aria-label="AI Lab simulations">
@@ -199,13 +199,13 @@ export function AiLabPreview() {
 
       {tab === "puzzle" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 pt-2 sm:flex-row sm:gap-5">
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-border bg-[#0b1222] p-2">
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-border bg-[var(--preview-panel)] p-2">
             {board.map((tile, idx) =>
               tile === 0 ? (
                 <div
                   key="blank"
                   aria-label="Empty slot"
-                  className="h-12 w-12 rounded-lg border border-dashed border-teal/40 bg-white/[0.02] sm:h-14 sm:w-14"
+                  className="h-12 w-12 rounded-lg border border-dashed border-teal/40 bg-[var(--subtle-bg)] sm:h-14 sm:w-14"
                 />
               ) : (
                 <button
@@ -234,7 +234,7 @@ export function AiLabPreview() {
               <button
                 type="button"
                 onClick={handleShuffle}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white/[0.04] px-3 py-1.5 font-mono text-[10px] text-muted transition hover:border-accent/40 hover:text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-[var(--subtle-bg)] px-3 py-1.5 font-mono text-[10px] text-muted transition hover:border-accent/40 hover:text-foreground"
               >
                 <Shuffle className="h-3 w-3" aria-hidden="true" /> Shuffle
               </button>
@@ -251,13 +251,13 @@ export function AiLabPreview() {
                 <div
                   key={room}
                   className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-colors ${
-                    active ? "border-accent/60 bg-accent/10" : "border-border bg-white/[0.02]"
+                    active ? "border-accent/60 bg-accent/10" : "border-border bg-[var(--subtle-bg)]"
                   }`}
                 >
                   <span className="font-mono text-xs font-semibold">Room {room}</span>
                   <span
                     className={`mt-1 rounded-full px-2 py-0.5 font-mono text-[10px] ${
-                      dirty ? "bg-amber-400/15 text-amber-300" : "bg-teal/15 text-teal"
+                      dirty ? "bg-amber-500/15 text-amber-500" : "bg-teal/15 text-teal"
                     }`}
                   >
                     {dirty ? "Dirty" : "Clean"}
@@ -281,14 +281,14 @@ export function AiLabPreview() {
               <button
                 type="button"
                 onClick={resetVacuum}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white/[0.04] px-3 py-1 font-mono text-[10px] text-muted hover:text-foreground"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-[var(--subtle-bg)] px-3 py-1 font-mono text-[10px] text-muted hover:text-foreground"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" /> Reset
               </button>
             </div>
             <span className="font-mono text-[11px] text-teal">Score: {score}</span>
           </div>
-          <ul className="space-y-0.5 overflow-hidden rounded-lg border border-border bg-[#0b1222] px-2.5 py-2 font-mono text-[10px] text-muted">
+          <ul className="space-y-0.5 overflow-hidden rounded-lg border border-border bg-[var(--preview-panel)] px-2.5 py-2 font-mono text-[10px] text-muted">
             {log.map((entry, idx) => (
               <li key={`${idx}-${entry}`} className={idx === 0 ? "text-foreground" : "opacity-65"}>
                 &gt; {entry}

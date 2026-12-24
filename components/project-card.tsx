@@ -76,14 +76,14 @@ function PreviewFrame({
 
   return (
     <div
-      className={`relative isolate overflow-hidden rounded-2xl border bg-[#060a14] transition-colors duration-300 [contain:paint] ${
+      className={`relative isolate overflow-hidden rounded-2xl border bg-[var(--preview-bg)] transition-colors duration-300 [contain:paint] ${
         isLive
           ? "border-teal/50 shadow-[0_0_50px_-18px_rgba(45,212,191,0.55)]"
           : "border-border"
       }`}
     >
       {/* Browser chrome header bar */}
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-[#070c18] px-3 py-2 sm:px-4">
+      <div className="flex items-center justify-between gap-2 border-b border-border bg-[var(--preview-bar)] px-3 py-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" />
@@ -94,7 +94,7 @@ function PreviewFrame({
             className={`ml-1.5 flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] sm:ml-2 ${
               isLive
                 ? "border-teal/35 bg-teal/10 text-teal"
-                : "border-border bg-white/[0.02] text-muted"
+                : "border-border bg-[var(--subtle-bg)] text-muted"
             }`}
           >
             {isLive ? (
@@ -113,7 +113,7 @@ function PreviewFrame({
                 type="button"
                 onClick={onReload}
                 aria-label={`Reload live preview of ${project.title}`}
-                className="grid h-7 w-7 place-items-center rounded-full border border-border bg-white/[0.03] text-muted transition-colors hover:border-accent/50 hover:text-accent-strong"
+                className="grid h-7 w-7 place-items-center rounded-full border border-border bg-[var(--subtle-bg)] text-muted transition-colors hover:border-accent/50 hover:text-accent-strong"
               >
                 <RotateCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin text-accent" : ""}`} aria-hidden="true" />
               </button>
@@ -121,7 +121,7 @@ function PreviewFrame({
                 type="button"
                 onClick={onCloseLive}
                 aria-label={`Close live preview of ${project.title}`}
-                className="grid h-7 w-7 place-items-center rounded-full border border-border bg-white/[0.03] text-muted transition-colors hover:border-rose-400/50 hover:text-rose-300"
+                className="grid h-7 w-7 place-items-center rounded-full border border-border bg-[var(--subtle-bg)] text-muted transition-colors hover:border-rose-400/50 hover:text-rose-500"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -143,7 +143,7 @@ function PreviewFrame({
       <div
         ref={viewportRef}
         data-lenis-prevent={isLive ? "" : undefined}
-        className="relative isolate aspect-[16/10] w-full overflow-hidden bg-[#060a14] [clip-path:inset(0)] [contain:paint]"
+        className="relative isolate aspect-[16/10] w-full overflow-hidden bg-[var(--preview-bg)] [clip-path:inset(0)] [contain:paint]"
       >
         {isLive ? (
           livePreview.kind === "iframe" ? (
@@ -169,7 +169,7 @@ function PreviewFrame({
               </div>
               {isLoading ? (
                 <div
-                  className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-[#060a14]/85 backdrop-blur-sm"
+                  className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-[var(--preview-bg)]/90 backdrop-blur-sm"
                   role="status"
                   aria-label="Loading live preview"
                 >
@@ -213,7 +213,7 @@ function PreviewFrame({
 /** Real top-level structure of the repository, shown in the details dialog. */
 function RepoTree({ project }: { project: Project }) {
   return (
-    <div className="relative flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-[#060a14]">
+    <div className="relative flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-[var(--preview-bg)]">
       <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" aria-hidden="true" />
         <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" aria-hidden="true" />
@@ -359,7 +359,7 @@ export function ProjectCard({ project, index, preview }: Props) {
               {project.tags.map((tag) => (
                 <li
                   key={tag}
-                  className="flex items-center gap-2 rounded-full border border-border bg-white/[0.03] py-1.5 pl-3 pr-3.5 text-xs text-foreground"
+                  className="flex items-center gap-2 rounded-full border border-border bg-[var(--subtle-bg)] py-1.5 pl-3 pr-3.5 text-xs text-foreground"
                 >
                   <TechIcon name={tag} className="h-3.5 w-3.5 text-accent" />
                   {tag}
@@ -403,7 +403,7 @@ export function ProjectCard({ project, index, preview }: Props) {
         onClick={(event) => {
           if (event.target === dialogRef.current) dialogRef.current?.close();
         }}
-        className="m-auto max-h-[88dvh] w-[min(92vw,44rem)] overflow-y-auto rounded-3xl border border-border bg-[#080d18] p-0 text-foreground shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)] backdrop:bg-black/70"
+        className="m-auto max-h-[88dvh] w-[min(92vw,44rem)] overflow-y-auto rounded-3xl border border-border bg-[var(--dialog-bg)] p-0 text-foreground shadow-[var(--shadow-strong)]"
       >
         <div className="relative p-6 sm:p-9">
           <button
