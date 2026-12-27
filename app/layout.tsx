@@ -1,45 +1,41 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { AiChatbot } from "@/components/ai-chatbot";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
+import { Footer } from "@/components/site/footer";
+import { Navbar } from "@/components/site/navbar";
+import { Overlays } from "@/components/site/overlays";
+import { Preferences } from "@/components/site/preferences";
+import { WorldCanvas } from "@/components/world/world-canvas";
 import { profile } from "@/data/profile";
+import { allPreviews } from "@/lib/previews";
+import { themeInitScript } from "@/lib/theme-script";
 import "./globals.css";
 
-// Self-hosted Geist (SIL Open Font License) — no network request at build time.
-const geistSans = localFont({
-  src: "./fonts/Geist-Variable.woff2",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+// Self-hosted fonts (SIL Open Font License): no network request at build time.
+const geistSans = localFont({ src: "./fonts/Geist-Latin.woff2", variable: "--font-geist-sans", weight: "400 700", display: "swap" });
+const geistMono = localFont({ src: "./fonts/GeistMono-Latin.woff2", variable: "--font-geist-mono", weight: "400 600", display: "swap", preload: false });
+const archivo = localFont({
+  src: "./fonts/Archivo-Display.woff2",
+  variable: "--font-archivo",
+  weight: "500 750",
   display: "swap",
-});
-const geistMono = localFont({
-  src: "./fonts/GeistMono-Variable.woff2",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "106% 112%" }],
 });
 
-const instrumentSerif = localFont({
-  src: "./fonts/InstrumentSerif-Italic.woff2",
-  variable: "--font-instrument",
-  weight: "400",
-  style: "italic",
-  display: "swap",
-});
-
-const title = `${profile.name} — Full Stack Developer & AI Integrator`;
+const title = `${profile.name} — ${profile.positioning}`;
 const description =
-  "Full Stack Developer and AI Integrator in Islamabad, Pakistan. I build modern web and mobile applications, backend systems, and practical AI-powered features with React, Next.js, Node.js and LLM APIs.";
+  "Full stack developer and AI integrator in Islamabad, Pakistan. Explore projects, system architectures and an engineering lab built with React, Next.js, Node.js, Three.js and LLM APIs.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
-  title,
+  title: { default: title, template: `%s — ${profile.name}` },
   description,
   applicationName: `${profile.name} — Portfolio`,
   keywords: [
     profile.name,
+    "Software Engineer",
     "Full Stack Developer",
-    "AI Integrator",
+    "AI Integration",
     "React.js",
     "Next.js",
     "Node.js",
@@ -52,38 +48,27 @@ export const metadata: Metadata = {
   authors: [{ name: profile.name, url: profile.siteUrl }],
   creator: profile.name,
   alternates: { canonical: "/" },
-  openGraph: {
-    title,
-    description,
-    url: "/",
-    siteName: `${profile.name} — Portfolio`,
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-  },
+  openGraph: { title, description, url: "/", siteName: `${profile.name} — Portfolio`, locale: "en_US", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#05070d" },
+    { media: "(prefers-color-scheme: light)", color: "#eceff4" },
+    { media: "(prefers-color-scheme: dark)", color: "#07090f" },
   ],
   colorScheme: "light dark",
+  viewportFit: "cover",
 };
-
-const themeInitScript = `try{var s=localStorage.getItem("color-scheme");var m=document.querySelector('meta[name="color-scheme"]');if(s==="light"||s==="dark"){if(m)m.setAttribute("content",s);document.documentElement.dataset.theme=s;}else{if(m)m.setAttribute("content","light dark");delete document.documentElement.dataset.theme;}}catch(e){}`;
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  jobTitle: "Full Stack Developer | AI Integrator",
+  jobTitle: profile.title,
   url: profile.siteUrl,
+  image: `${profile.siteUrl}/profile.jpg`,
   email: `mailto:${profile.email}`,
   address: { "@type": "PostalAddress", addressLocality: "Islamabad", addressCountry: "PK" },
   sameAs: [profile.github, profile.linkedin],
@@ -91,18 +76,24 @@ const personJsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} bg-background antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full bg-background text-foreground transition-colors duration-300">
+      <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
-        <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[130] focus:rounded-lg focus:bg-accent focus:px-5 focus:py-2.5 focus:font-medium focus:text-on-accent">
+          Skip to content
+        </a>
+        <Preferences />
+        <WorldCanvas />
         <SmoothScroll>
-          {children}
-          <AiChatbot />
+          <Navbar />
+          <div className="relative z-10">
+            {children}
+            <Footer />
+          </div>
+          <Overlays previews={allPreviews()} />
         </SmoothScroll>
       </body>
     </html>
