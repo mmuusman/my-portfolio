@@ -12,6 +12,7 @@ type Registration = {
   scene: SceneId;
   layer: StageLayer;
   formation?: FormationId;
+  quiet?: boolean;
   state: unknown;
   emit: (event: unknown) => void;
 };

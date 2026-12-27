@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact/contact-form";
 import { ContactLinks } from "@/components/contact/contact-links";
+import { IdentitySignal } from "@/components/contact/identity-signal";
 import { About } from "@/components/home/about";
 import { ArchitectureBoard } from "@/components/home/architecture-board";
 import { Finale } from "@/components/home/finale";
@@ -46,7 +47,7 @@ export default function Home() {
 
         <section id="projects" aria-labelledby="projects-title" className={section}>
           <SectionHeading id="projects-title" title="Four projects, all public" className="mx-auto text-center [&_p]:mx-auto">
-            Each gate opens onto a real repository. Run it here, read how it was built, or go straight to the source.
+            Each gate opens onto a real project. Enter its studio to use it here, or read how it was built.
           </SectionHeading>
           <div className="mt-6">
             <PortalsBoard previews={allPreviews()} />
@@ -80,12 +81,13 @@ export default function Home() {
         </section>
 
         <section id="contact" aria-labelledby="contact-title" className={section}>
-          <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+          <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
             <div>
               <SectionHeading id="contact-title" title="Have something to build?">
                 A project, an AI integration, or a role. Send a message and I will get back to you.
               </SectionHeading>
-              <div className="mt-10">
+              <IdentitySignal className="mt-6 h-[19rem] sm:h-[22rem]" />
+              <div className="mt-6">
                 <ContactLinks />
               </div>
             </div>

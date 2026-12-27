@@ -1,4 +1,5 @@
 import { projectBySlug } from "@/data/projects";
+import { experienceOf, studioBySlug } from "@/data/studios";
 import { LIMITS, type ChatContext, type ChatRequest, type ChatTurn } from "./contract";
 import { labTopics } from "./lab-topics";
 
@@ -14,6 +15,11 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
 function readContext(value: unknown): ChatContext | undefined {
   if (!isObject(value)) return undefined;
   if (value.kind === "project" && typeof value.slug === "string" && projectBySlug(value.slug)) return { kind: "project", slug: value.slug };
+  if (value.kind === "studio" && typeof value.slug === "string") {
+    const studio = studioBySlug(value.slug);
+    // An unknown demo becomes the studio's first one, so nothing from the request is repeated to the model.
+    return studio && { kind: "studio", slug: studio.slug, view: experienceOf(studio, typeof value.view === "string" ? value.view : undefined).id };
+  }
   if (value.kind === "lab" && typeof value.topic === "string" && Object.hasOwn(labTopics, value.topic)) return { kind: "lab", topic: value.topic as keyof typeof labTopics };
   return undefined;
 }

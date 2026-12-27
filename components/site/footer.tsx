@@ -43,6 +43,11 @@ export function Footer() {
                 )}
               </li>
             ))}
+            <li>
+              <Link href="/profile" className="block py-2 text-muted hover:text-accent">
+                3D profile
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

@@ -129,3 +129,96 @@ export function shuffle(steps: number, random: () => number = Math.random): Boar
   }
   return isGoal(board) ? shuffle(steps + 1, random) : board;
 }
+
+export type SearchMethod = "bfs" | "astar";
+export type TraceNode = { board: Board; parent: number; depth: number; move: Move | null };
+/** Every board a search met, in the order it met them, and the order in which it opened them. */
+export type Trace = {
+  nodes: TraceNode[];
+  /** Index of the node opened at each step. The goal is opened last. */
+  order: number[];
+  /** How many boards were waiting after each step. */
+  waiting: number[];
+  /** Nodes on the solution, from start to goal. Empty when the trace was cut short. */
+  path: number[];
+  /** False when the recording stopped at its limit. The search itself would go on. */
+  complete: boolean;
+};
+
+/** Repeats a search while writing down what it does. It opens the same boards as solveBfs and solveAStar. */
+export function traceSearch(start: Board, method: SearchMethod, limit = 1500): Trace {
+  const trace: Trace = { nodes: [], order: [], waiting: [], path: [], complete: false };
+  if (!isSolvable(start)) return trace;
+  const best = new Map<string, number>();
+  // Breadth-first search is the same loop with the depth as its only priority, first in, first out.
+  const buckets: number[][] = [];
+  const add = (node: TraceNode) => {
+    const priority = method === "bfs" ? node.depth : node.depth + manhattan(node.board);
+    (buckets[priority] ??= []).push(trace.nodes.push(node) - 1);
+  };
+  best.set(start.join(""), 0);
+  add({ board: start, parent: -1, depth: 0, move: null });
+  let waiting = 1;
+  for (let f = 0; f < buckets.length; ) {
+    const index = method === "bfs" ? buckets[f]?.shift() : buckets[f]?.pop();
+    if (index === undefined) {
+      f++;
+      continue;
+    }
+    waiting--;
+    const node = trace.nodes[index];
+    if (node.depth > best.get(node.board.join(""))!) continue;
+    trace.order.push(index);
+    if (isGoal(node.board)) {
+      for (let at = index; at >= 0; at = trace.nodes[at].parent) trace.path.unshift(at);
+      trace.waiting.push(waiting);
+      trace.complete = true;
+      return trace;
+    }
+    for (const move of legalMoves(node.board)) {
+      const board = applyMove(node.board, move);
+      const key = board.join("");
+      if (node.depth + 1 >= (best.get(key) ?? Infinity)) continue;
+      best.set(key, node.depth + 1);
+      add({ board, parent: index, depth: node.depth + 1, move });
+      waiting++;
+    }
+    trace.waiting.push(waiting);
+    if (trace.nodes.length >= limit) return trace;
+  }
+  return trace;
+}
+
+/**
+ * Places a search tree on rings around its start, one ring for each move away
+ * from it. Every branch gets a slice as wide as the number of its leaves.
+ * Returns x, z in −1…1 and the ring for each node.
+ */
+export function layoutTree(nodes: TraceNode[]) {
+  const leaves = new Float32Array(nodes.length);
+  const children: number[][] = nodes.map(() => []);
+  let deepest = 1;
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    leaves[i] = Math.max(1, leaves[i]);
+    deepest = Math.max(deepest, nodes[i].depth);
+    if (nodes[i].parent >= 0) {
+      leaves[nodes[i].parent] += leaves[i];
+      children[nodes[i].parent].unshift(i);
+    }
+  }
+  const from = new Float32Array(nodes.length);
+  const span = new Float32Array(nodes.length);
+  if (nodes.length) span[0] = Math.PI * 2;
+  const points = nodes.map((node, i) => {
+    let at = from[i];
+    for (const child of children[i]) {
+      from[child] = at;
+      span[child] = span[i] * (leaves[child] / leaves[i]);
+      at += span[child];
+    }
+    const angle = from[i] + span[i] / 2;
+    const radius = node.depth / deepest;
+    return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius, ring: radius };
+  });
+  return { points, deepest };
+}

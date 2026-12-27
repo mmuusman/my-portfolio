@@ -89,7 +89,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WorldCanvas />
         <SmoothScroll>
           <Navbar />
-          <div className="relative z-10">
+          <div className="page relative z-10">
             {children}
             <Footer />
           </div>

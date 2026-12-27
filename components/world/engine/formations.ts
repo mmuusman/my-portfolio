@@ -60,6 +60,13 @@ const generators: Record<Exclude<FormationId, "name">, Generator> = {
     const r = 0.62 + gauss(random) * 0.3;
     return [Math.cos(a) * r, t * 1.35, Math.sin(a) * r];
   },
+  // A column of light, wide enough to stay clear of the portrait.
+  identity(random) {
+    const a = random() * TAU;
+    const y = Math.pow(random(), 1.3);
+    const r = 0.98 + gauss(random) * 0.12 + y * 0.2;
+    return [Math.cos(a) * r, y * 1.9 - 0.86, Math.sin(a) * r];
+  },
   // Loose dust across the whole viewport.
   field(random) {
     return [random() * 2 - 1, random() * 2 - 1, random() * 2 - 1];

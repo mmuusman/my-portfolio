@@ -1,5 +1,6 @@
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { studios } from "@/data/studios";
 import type { AnswerLink } from "./contract";
 
 /**
@@ -7,6 +8,7 @@ import type { AnswerLink } from "./contract";
  * the server looks them up, so it can never supply an address of its own.
  */
 export const answerLinks: ReadonlyMap<string, AnswerLink> = new Map<string, AnswerLink>([
+  ["profile", { label: "Explore the 3D profile", href: "/profile" }],
   ["about", { label: "About Usman", href: "/about" }],
   ["skills", { label: "Explore the skills", href: "/#skills" }],
   ["architecture", { label: "See the architectures", href: "/#architecture" }],
@@ -23,6 +25,7 @@ export const answerLinks: ReadonlyMap<string, AnswerLink> = new Map<string, Answ
   ["linkedin", { label: "LinkedIn", href: profile.linkedin }],
   ...projects.flatMap((project): [string, AnswerLink][] => [
     [`project-${project.slug}`, { label: project.title, href: `/projects/${project.slug}` }],
+    [`studio-${project.slug}`, { label: `Open the ${studios.find((studio) => studio.slug === project.slug)!.title}`, href: `/projects/${project.slug}/studio` }],
     [`repo-${project.slug}`, { label: `${project.short}: source`, href: project.repo }],
     ...(project.demo ? [[`live-${project.slug}`, { label: `${project.short}: live site`, href: project.demo }] as [string, AnswerLink]] : []),
   ]),

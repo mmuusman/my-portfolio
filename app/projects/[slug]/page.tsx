@@ -8,6 +8,7 @@ import { CaseStudy } from "@/components/projects/case-study";
 import { PreviewFrame, RepoTree } from "@/components/projects/preview-frame";
 import { ProjectGate } from "@/components/projects/project-hero";
 import { ProjectLinks, TechTags } from "@/components/projects/project-links";
+import { StudioLink } from "@/components/projects/studio-link";
 import { JsonLd } from "@/components/site/json-ld";
 import { PageHeader, pageShell } from "@/components/site/page-header";
 import { ShareButton } from "@/components/ui/share-button";
@@ -70,6 +71,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
             <TechTags project={project} />
           </div>
           <div className="mt-8 flex flex-wrap gap-2">
+            <StudioLink slug={project.slug} className="btn btn-solid" />
             <ProjectLinks project={project} />
             <ShareButton title={project.title} path={`/projects/${project.slug}`} />
           </div>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { TechTags } from "@/components/projects/project-links";
+import { StudioLink } from "@/components/projects/studio-link";
 import { allTags, projects, techAreas, type Project } from "@/data/projects";
 import { skillUniverse } from "@/data/skills";
 import type { Previews } from "@/lib/previews";
@@ -156,11 +157,14 @@ export function ProjectExplorer({ previews }: { previews: Previews }) {
                 <div className="mb-5 mt-4">
                   <TechTags project={project} marked={project.tags.filter((tag) => tech && plain(tag) === plain(tech))} />
                 </div>
-                <button type="button" className="choice mt-auto self-start" aria-pressed={picked} disabled={!picked && compared.length >= MAX_COMPARE} onClick={() => setCompared(picked ? compared.filter((slug) => slug !== project.slug) : [...compared, project.slug])}>
+                <div className="mt-auto flex flex-wrap items-center gap-2">
+                <StudioLink slug={project.slug} className="btn btn-solid btn-small" />
+                <button type="button" className="choice" aria-pressed={picked} disabled={!picked && compared.length >= MAX_COMPARE} onClick={() => setCompared(picked ? compared.filter((slug) => slug !== project.slug) : [...compared, project.slug])}>
                   {picked ? <Check className="size-4" aria-hidden="true" /> : <Scale className="size-4" aria-hidden="true" />}
                   {picked ? "Comparing" : "Compare"}
                   <span className="sr-only"> {project.title}</span>
                 </button>
+                </div>
               </li>
             );
           })}

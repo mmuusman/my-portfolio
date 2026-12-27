@@ -3,6 +3,7 @@ import { certifications, education, roles } from "@/data/experience";
 import { profile } from "@/data/profile";
 import { projectBySlug, projects, type Project } from "@/data/projects";
 import { skillUniverse } from "@/data/skills";
+import { experienceOf, stateNames, studioBySlug, type Experience, type Studio } from "@/data/studios";
 import type { ChatAnswer, ChatContext } from "./contract";
 import { labTopics } from "./lab-topics";
 import { resolveLinks } from "./links";
@@ -22,6 +23,20 @@ const NAMES: Record<string, string[]> = {
 };
 const findProject = (text: string) => projects.find((project) => NAMES[project.slug]?.some((name) => mentions(text, name)));
 
+/** The open demo comes first, then everything known about its project. */
+function aboutStudio(studio: Studio, open: Experience, text: string): Draft {
+  const project = projectBySlug(studio.slug)!;
+  const links = [`project-${studio.slug}`, `repo-${studio.slug}`, `live-${studio.slug}`];
+  if (has(text, /\btry\b|what can i do|where (do|should) i (start|begin)|how do i use|\bguide\b/)) return { reply: `In the ${open.name.toLowerCase()} you can:\n\n${list(open.tryThis)}`, links: [`project-${studio.slug}`] };
+  if (has(text, /\breal\b|simulat|\bfake|\bmock|genuine|\blive\b|sample data/)) {
+    return { reply: `This demo is labelled **${stateNames[open.state]}**. ${open.about}\n\n**Real**\n\n${list(open.real)}\n\n**Simulated or different**\n\n${list(open.simulated)}`, links };
+  }
+  if (has(text, /how (does|is) (this|the) (demo|studio|preview|frame)|sandbox|iframe/)) return { reply: open.runs, links };
+  if (open.surface.kind === "search" && has(text, /search|breadth|\bbfs\b|a\*|heuristic|manhattan|inversion|solvab|impossible|expand|\bopens?\b/)) return { reply: labTopics.search.facts, links };
+  if (open.surface.kind === "agents" && has(text, /agent|reflex|model.based|random|score|remember|vacuum/)) return { reply: labTopics.agents.facts, links };
+  return aboutProject(project, text, true);
+}
+
 /** Technology names as visitors type them: "react" finds "React.js". */
 function findSkill(text: string) {
   const all = skillUniverse.flatMap((group) => group.skills);
@@ -31,11 +46,16 @@ function findSkill(text: string) {
   });
 }
 
-function aboutProject(project: Project, text: string): Draft {
+function aboutProject(project: Project, text: string, inStudio = false): Draft {
   const { caseStudy } = project;
-  const links = [`project-${project.slug}`, `repo-${project.slug}`, `live-${project.slug}`];
+  const studio = studioBySlug(project.slug)!;
+  const links = inStudio ? [`project-${project.slug}`, `repo-${project.slug}`, `live-${project.slug}`] : [`project-${project.slug}`, `studio-${project.slug}`, `repo-${project.slug}`];
   const items = (entries: { title: string; text: string }[]) => list(entries.map((item) => `**${item.title}.** ${item.text}`));
   const system = caseStudy.system ? systemById(caseStudy.system) : undefined;
+  if (has(text, /case.?stud/)) return { reply: `The case study of ${project.short} covers its features, the decisions behind it and its limits.\n\n${caseStudy.overview}`, links };
+  if (has(text, /verif|publicly|prove|proof|open.?source|check (it|this) myself/)) return { reply: `What anyone can check about ${project.short}:\n\n${list(studio.verify)}`, links: [`repo-${project.slug}`, `project-${project.slug}`, `live-${project.slug}`] };
+  if (has(text, /(its|the|this|how).*front.?end\b.*(work|built|made|structur|organi[sz])|(its|the) front.?end\?*$/)) return { reply: studio.frontend, links };
+  if (has(text, /(use|using|have|has|include|contain|any|with)\b.*\b(ai|artificial intelligence|machine learning|llm|gemini)\b/) && !has(text, /ai labs?/)) return { reply: studio.ai, links };
   if (has(text, /architect|structure|how (does|is) (it|this)|request|flow|work\b/) && system) {
     return { reply: `${system.summary}\n\n${list(system.nodes.map((node) => `**${node.label}** (${node.tech}). ${node.role}`))}`, links };
   }
@@ -52,6 +72,10 @@ function aboutProject(project: Project, text: string): Draft {
 function draft(question: string, context: ChatContext | undefined): Draft {
   const text = question.toLowerCase();
   const named = findProject(text);
+  if (context?.kind === "studio" && (named ? named.slug === context.slug : !has(text, /usman|contact|hire|email|education|experience|other projects?/))) {
+    const studio = studioBySlug(context.slug);
+    if (studio) return aboutStudio(studio, experienceOf(studio, context.view), text);
+  }
   if (named) return aboutProject(named, text);
 
   if (context?.kind === "lab" && !has(text, /usman|contact|hire|resume|résumé|project|experience|education/)) {

@@ -1,14 +1,3 @@
-export type LivePreviewConfig =
-  | {
-      kind: "iframe";
-      url: string;
-      label: string;
-    }
-  | {
-      kind: "ai-lab";
-      label: string;
-    };
-
 export type CaseStudy = {
   /** What the project is for, in one or two sentences. */
   overview: string;
@@ -36,8 +25,6 @@ export type Project = {
   repo: string;
   /** External deployed URL (optional). */
   demo?: string;
-  /** Inline live preview rendered inside the project preview frame. */
-  livePreview: LivePreviewConfig;
   /** Set when the preview image is artwork and not a capture of the real interface. It is labelled as such. */
   illustration?: boolean;
   featured?: boolean;
@@ -53,8 +40,9 @@ export type Project = {
  * Stars and forks are not displayed.
  *
  * To add a project: append an object below. Cards, the project page, search,
- * the sitemap and the assistant's knowledge all update from it. Give it an
- * artifact in components/world/scenes/portals.ts, or it uses the default one.
+ * the sitemap and the assistant's knowledge all update from it. Give it a
+ * studio in data/studios.ts. For its own 3D object and gate, see artifacts.ts
+ * and portals.ts in components/world/scenes, or it uses the default ones.
  */
 export const projects: Project[] = [
   {
@@ -67,11 +55,6 @@ export const projects: Project[] = [
     tags: ["React", "JavaScript", "Vite", "Tailwind CSS", "Node.js", "Express", "Supabase", "Google Gemini API", "Vercel"],
     repo: "https://github.com/mmuusman/rovado-ecommerce-",
     demo: "https://rovado.vercel.app/",
-    livePreview: {
-      kind: "iframe",
-      url: "https://rovado.vercel.app/",
-      label: "rovado.vercel.app",
-    },
     featured: true,
     highlights: [
       "React storefront with cart, wishlist, checkout, profile and admin pages.",
@@ -121,11 +104,6 @@ export const projects: Project[] = [
     tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Three.js", "Google Gemini API", "Vercel"],
     repo: "https://github.com/mmuusman/my-portfolio",
     demo: "https://mian-usman-portfolio.vercel.app/",
-    livePreview: {
-      kind: "iframe",
-      url: "/",
-      label: "This site, inside itself",
-    },
     highlights: [
       "Built with Next.js, TypeScript and Tailwind CSS.",
       "One WebGL context renders every 3D scene, with static artwork as a fallback.",
@@ -149,6 +127,8 @@ export const projects: Project[] = [
         { title: "A single 3D engine", text: "One renderer draws each scene into the part of the page that owns it, and stops drawing whatever scrolls out of view." },
         { title: "A grounded assistant", text: "Answers come from the site's own data. When Gemini is not available, a built-in index answers and says so." },
         { title: "An engineering lab", text: "A trainable neural network, a search visualiser, a request simulator and an architecture builder, all running in the browser." },
+        { title: "Project studios", text: "Every project can be used inside this site, on four device sizes, with a label that says whether it is live, local or a guided simulation." },
+        { title: "A 3D profile", text: "A portrait built in layers from a real photograph, with skills, projects and experience placed around it." },
         { title: "Readable without 3D", text: "Every page is prerendered HTML. The 3D layer adds to it and is never needed to read or navigate." },
       ],
       decisions: [
@@ -173,11 +153,6 @@ export const projects: Project[] = [
       "A responsive portfolio written from scratch in plain HTML5, CSS3 and JavaScript, with a header that changes on scroll and scroll-based section highlighting.",
     tags: ["HTML5", "CSS3", "JavaScript", "Figma"],
     repo: "https://github.com/mmuusman/frontend-portfolio",
-    livePreview: {
-      kind: "iframe",
-      url: "/previews/frontend-portfolio/index.html",
-      label: "frontend-portfolio",
-    },
     highlights: [
       "Plain HTML, CSS and JavaScript with no frameworks.",
       "Built from a Figma design as figma-to-code practice.",
@@ -217,10 +192,6 @@ export const projects: Project[] = [
       "Artificial intelligence lab work in Python notebooks: solving the 8-puzzle with breadth-first search, and vacuum-world agents from simple reflex to model-based.",
     tags: ["Python", "Jupyter Notebook"],
     repo: "https://github.com/mmuusman/ai-labs-python",
-    livePreview: {
-      kind: "ai-lab",
-      label: "ai-labs-python (interactive)",
-    },
     illustration: true,
     highlights: [
       "Breadth-first search solver for the 8-puzzle.",

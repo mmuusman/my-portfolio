@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, Bot, Box, BriefcaseBusiness, Code2, Compass, Copy, ExternalLink, Gauge, Mail, Moon, PersonStanding, Search, Share2, Sun, Volume2, type LucideIcon } from "lucide-react";
+import { ArrowUp, Bot, Box, BriefcaseBusiness, Code2, Compass, Copy, ExternalLink, Gauge, Mail, MonitorPlay, Moon, PersonStanding, Search, Share2, Sun, Volume2, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { immersiveScenes } from "@/components/site/immersive-view";
@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { skillUniverse } from "@/data/skills";
+import { studios } from "@/data/studios";
 import { scrollToTop, settings, updateSettings, type QualitySetting } from "@/lib/settings";
 import { theme, toggleTheme } from "@/lib/theme";
 import { askAssistant, openImmersive, ui } from "@/lib/ui-store";
@@ -16,6 +17,7 @@ import { homeSections } from "@/lib/use-active-section";
 type Command = { id: string; group: string; label: string; hint?: string; words?: string; Icon: LucideIcon; run: () => void | Promise<void> };
 
 const PAGES = [
+  { href: "/profile", label: "3D profile", words: "identity portrait human behind the code usman 3d interactive" },
   { href: "/projects", label: "All projects", words: "search filter compare" },
   { href: "/lab", label: "Engineering lab", words: "algorithm neural network request builder playground experiment" },
   { href: "/about", label: "About Usman", words: "profile approach engineer" },
@@ -42,6 +44,7 @@ function Palette() {
       { id: `${project.slug}-repo`, group: "Projects", label: `${project.title} source`, hint: "GitHub", words: "repository code", Icon: Code2, run: () => open(project.repo) },
       ...(project.demo ? [{ id: `${project.slug}-live`, group: "Projects", label: `${project.title} live site`, hint: "New tab", words: "demo open", Icon: ExternalLink, run: () => open(project.demo!) }] : []),
     ]),
+    ...studios.map((studio) => ({ id: `studio-${studio.slug}`, group: "Project studios", label: studio.title, hint: "Try it", words: `demo run live interactive ${studio.experiences.map((item) => item.name).join(" ")}`, Icon: MonitorPlay, run: go(`/projects/${studio.slug}/studio`) })),
     ...skillUniverse.flatMap((group) => group.skills.filter((skill) => skill.projects?.length).map((skill) => ({ id: `skill-${skill.name}`, group: "Projects by technology", label: `Built with ${skill.name}`, words: group.title, Icon: Code2, run: go(`/projects?tech=${encodeURIComponent(skill.name)}`) }))),
     ...homeSections.map((section) => ({ id: `s-${section.id}`, group: "Homepage", label: section.label, words: "section", Icon: Compass, run: go(section.id === "top" ? "/" : `/#${section.id}`) })),
     ...immersiveScenes.map((scene) => ({ id: `i-${scene.id}`, group: "Immersive view", label: scene.label, words: "3d fullscreen scene immersive", Icon: Box, run: () => openImmersive(scene.id) })),

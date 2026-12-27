@@ -1,6 +1,7 @@
 "use client";
 
-import { Maximize2 } from "lucide-react";
+import { Maximize2, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { EngineStill } from "@/components/home/engine-still";
 import type { EngineModuleId } from "@/components/world/scenes/states";
@@ -60,9 +61,14 @@ export function HeroStage() {
   return (
     <div className="relative mx-auto h-[min(108vw,62svh)] w-full pt-16 lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[61%] lg:pt-14">
       <EngineStage className="h-full" />
-      <button type="button" onClick={() => openImmersive("engine")} className="btn btn-line btn-small absolute bottom-[1.2rem] right-[11.75rem] max-lg:hidden">
-        <Maximize2 className="size-4" aria-hidden="true" /> Immersive view
-      </button>
+      <div className="absolute bottom-[1.2rem] right-[11.75rem] flex gap-2 max-lg:hidden">
+        <Link href="/profile" className="btn btn-line btn-small">
+          <UserRound className="size-4 text-accent" aria-hidden="true" /> Explore my 3D profile
+        </Link>
+        <button type="button" onClick={() => openImmersive("engine")} className="btn btn-line btn-small">
+          <Maximize2 className="size-4" aria-hidden="true" /> Immersive view
+        </button>
+      </div>
     </div>
   );
 }

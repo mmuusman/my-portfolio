@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CaseStudy } from "@/components/projects/case-study";
 import { PreviewFrame } from "@/components/projects/preview-frame";
 import { ProjectLinks, TechTags } from "@/components/projects/project-links";
+import { StudioLink } from "@/components/projects/studio-link";
 import { Dialog } from "@/components/ui/dialog";
 import type { Project } from "@/data/projects";
 import { askAssistant } from "@/lib/ui-store";
@@ -19,7 +20,8 @@ export function ProjectDialog({ project, preview, onClose }: { project: Project 
           <p className="prose-body !text-foreground text-lg">{project.description}</p>
           <TechTags project={project} />
           <div className="flex flex-wrap gap-2">
-            <Link href={`/projects/${project.slug}`} className="btn btn-solid" onClick={onClose}>
+            <StudioLink slug={project.slug} className="btn btn-solid" />
+            <Link href={`/projects/${project.slug}`} className="btn btn-line" onClick={onClose}>
               Full case study <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
             <ProjectLinks project={project} />

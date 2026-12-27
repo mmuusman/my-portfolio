@@ -1,31 +1,13 @@
-import { CatmullRomCurve3, CylinderGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, Object3D, OctahedronGeometry, PerspectiveCamera, Quaternion, RingGeometry, Scene, SphereGeometry, TubeGeometry, Vector3, type ShaderMaterial } from "three";
-import type { MilestoneKind } from "@/data/timeline";
-import type { Kit } from "../engine/materials";
+import { CatmullRomCurve3, CylinderGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, Object3D, PerspectiveCamera, Quaternion, RingGeometry, Scene, SphereGeometry, TubeGeometry, Vector3, type ShaderMaterial } from "three";
 import { damp, fitDistance } from "../engine/math";
 import type { SceneFactory } from "../engine/types";
-import { billboard, mesh, rounded } from "./parts";
+import { marker } from "./markers";
+import { billboard, mesh } from "./parts";
 import type { SceneStates } from "./states";
 
 const GAP = 1.5;
 const TURN = 1.18;
 const R = 1.05;
-
-/** Work is a machined block, education a cut stone, a certification a struck medal. */
-function marker(kind: MilestoneKind, kit: Kit) {
-  const group = new Group();
-  if (kind === "work") {
-    group.add(mesh(rounded(0.46, 0.46, 0.46, 0.07, kit), kit.metal), mesh(rounded(0.47, 0.06, 0.47, 0.02, kit), kit.cyan));
-  } else if (kind === "education") {
-    group.add(mesh(new OctahedronGeometry(0.36, 0), kit.metal), mesh(new OctahedronGeometry(0.16, 0), kit.violet, [0, 0, 0.26]));
-  } else {
-    const medal = mesh(new CylinderGeometry(0.32, 0.32, 0.09, 40), kit.metal);
-    medal.rotation.x = Math.PI / 2;
-    const face = mesh(new CylinderGeometry(0.2, 0.2, 0.1, 6), kit.cyan);
-    face.rotation.x = Math.PI / 2;
-    group.add(medal, face);
-  }
-  return group;
-}
 
 /** Milestones on a helix. The chosen one always turns to face the visitor. */
 const createTimeline: SceneFactory<SceneStates["timeline"]> = ({ kit, preset }, initial) => {

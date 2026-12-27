@@ -1,7 +1,7 @@
 import { Color, NeutralToneMapping, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer, type Texture, type WebGLRenderTarget } from "three";
 import { createEnvironment } from "./environment";
 import { createKit, createSharedUniforms, disposeTree, type Kit } from "./materials";
-import { clamp, damp, smooth } from "./math";
+import { clamp, damp, lerp, smooth } from "./math";
 import { Swarm, type Anchor } from "./swarm";
 import type { Preset } from "./quality";
 import type { FormationId, Frame, SceneFactory, SceneInstance } from "./types";
@@ -11,6 +11,8 @@ export type StageOptions = {
   element: HTMLElement;
   layer: StageLayer;
   formation?: FormationId;
+  /** Rests the background particles while this stage is on the page, so a demo has the visitor's full attention. */
+  quiet?: boolean;
   state: unknown;
   emit: (event: unknown) => void;
 };
@@ -26,7 +28,11 @@ type Mounted = StageOptions & {
   px: number;
   py: number;
   shown: boolean;
+  /** 0 draws in the element's own place, 1 across the whole window. */
+  spread: number;
 };
+
+type Area = Pick<DOMRect, "left" | "top" | "right" | "bottom" | "width" | "height">;
 
 export type EngineOptions = {
   canvas: HTMLCanvasElement;
@@ -47,6 +53,7 @@ function releaseLabels(stage: Mounted) {
     label.style.removeProperty("transform");
     label.style.removeProperty("z-index");
     label.style.removeProperty("--far");
+    label.style.removeProperty("visibility");
   });
 }
 
@@ -190,8 +197,9 @@ export class WorldEngine {
         preset: this.options.preset,
         kit: this.kit,
         emit: (event) => {
-          const burst = (event as { burst?: number } | null)?.burst;
+          const { burst, spread } = (event ?? {}) as { burst?: number; spread?: number };
           if (typeof burst === "number") this.swarm?.setBurst(burst);
+          else if (typeof spread === "number") stage.spread = spread;
           else options.emit(event);
         },
         invalidate: () => this.invalidate(),
@@ -217,6 +225,7 @@ export class WorldEngine {
       px: 0,
       py: 0,
       shown: false,
+      spread: 0,
     };
     stage.observer.observe(element, { childList: true, subtree: true });
     this.stages.add(stage);
@@ -241,18 +250,41 @@ export class WorldEngine {
     };
   }
 
-  /** Horizontal drags turn the scene. Vertical swipes still scroll the page. */
+  /** Horizontal drags turn the scene and two fingers zoom it. Vertical swipes still scroll the page. */
   private bindInput(element: HTMLElement, instance: SceneInstance, layer: StageLayer) {
     if (!instance.drag) return () => {};
     let id = -1;
     let x = 0;
     let y = 0;
     let travel = 0;
+    const touches = new Map<number, { x: number; y: number }>();
+    let spread = 0;
+    const measure = () => {
+      const [a, b] = [...touches.values()];
+      return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+    };
     const down = (event: PointerEvent) => {
       if (event.button !== 0) return;
+      if (event.pointerType === "touch") {
+        touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        spread = measure();
+        if (touches.size > 1) {
+          id = -1;
+          travel = 99; // Lifting two fingers off a label must not press it.
+          return;
+        }
+      }
       [id, x, y, travel] = [event.pointerId, event.clientX, event.clientY, 0];
     };
     const move = (event: PointerEvent) => {
+      if (touches.has(event.pointerId)) touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (touches.size === 2 && instance.zoom) {
+        const next = measure();
+        instance.zoom((spread - next) * 3);
+        spread = next;
+        this.invalidate();
+        return;
+      }
       if (event.pointerId !== id) return;
       const dx = event.clientX - x;
       const dy = event.clientY - y;
@@ -267,6 +299,7 @@ export class WorldEngine {
       this.invalidate();
     };
     const up = (event: PointerEvent) => {
+      touches.delete(event.pointerId);
       if (event.pointerId !== id) return;
       id = -1;
       delete element.dataset.dragging;
@@ -397,8 +430,8 @@ export class WorldEngine {
     if (this.stages.size === 0) return;
 
     const overlay = [...this.stages].some((stage) => stage.layer === "overlay");
-    const entries = [...this.stages].filter((stage) => !overlay || stage.layer === "overlay").map((stage) => ({ stage, rect: stage.element.getBoundingClientRect() }));
-    if (this.swarm && !overlay) this.drawSwarm(dt, entries);
+    const entries = [...this.stages].filter((stage) => !overlay || stage.layer === "overlay").map((stage) => ({ stage, rect: this.area(stage) }));
+    if (this.swarm && !overlay && !entries.some(({ stage }) => stage.quiet)) this.drawSwarm(dt, entries);
 
     renderer.setScissorTest(true);
     for (const { stage, rect } of entries) {
@@ -438,7 +471,18 @@ export class WorldEngine {
     }
   }
 
-  private drawSwarm(dt: number, entries: { stage: Mounted; rect: DOMRect }[]) {
+  /** Where a stage is drawn. A scene can ask to grow from its own place in the page to the whole window. */
+  private area({ element, spread }: Mounted): Area {
+    const box = element.getBoundingClientRect();
+    if (!spread) return box;
+    const left = lerp(box.left, 0, spread);
+    const top = lerp(box.top, 0, spread);
+    const right = lerp(box.right, this.width, spread);
+    const bottom = lerp(box.bottom, this.height, spread);
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  }
+
+  private drawSwarm(dt: number, entries: { stage: Mounted; rect: Area }[]) {
     const { width, height } = this;
     const anchors = entries
       .filter(({ stage, rect }) => stage.formation && rect.width > 2)
@@ -470,19 +514,23 @@ export class WorldEngine {
       stage.element.querySelectorAll<HTMLElement>("[data-anchor]").forEach((label) => stage.labels.set(label.dataset.anchor!, label));
     }
     const { camera, anchors } = stage.instance;
+    // A studio shows a stage inside a scaled-down device, where one CSS pixel is less than one screen pixel.
+    const { offsetWidth: width, offsetHeight: height } = stage.element;
     stage.labels.forEach((label, id) => {
       const anchor = anchors.get(id);
       if (!anchor) return;
       anchor.getWorldPosition(this.projected);
       const depth = this.projected.distanceTo(camera.position);
       this.projected.project(camera);
-      const x = (this.projected.x * 0.5 + 0.5) * stage.width;
-      const y = (0.5 - this.projected.y * 0.5) * stage.height;
+      const x = (this.projected.x * 0.5 + 0.5) * width;
+      const y = (0.5 - this.projected.y * 0.5) * height;
       const half = label.offsetWidth / 2 + 4;
       const near = camera.position.length();
-      label.style.transform = `translate3d(${clamp(x, half, Math.max(half, stage.width - half)).toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      label.style.transform = `translate3d(${clamp(x, half, Math.max(half, width - half)).toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
       label.style.setProperty("--far", clamp((depth - near) / 4 + 0.2).toFixed(2));
       label.style.zIndex = String(Math.round(100 - depth));
+      // A scene hides an anchor when something solid stands in front of it.
+      label.style.visibility = anchor.visible ? "" : "hidden";
     });
   }
 

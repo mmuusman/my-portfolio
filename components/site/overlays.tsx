@@ -8,6 +8,7 @@ import { CursorRing } from "@/components/site/cursor-ring";
 import type { Previews } from "@/lib/previews";
 import { scrollToTop } from "@/lib/settings";
 import { attachSound } from "@/lib/sound";
+import { StudioEntry } from "@/components/projects/studio-link";
 import { askAssistant, ui } from "@/lib/ui-store";
 
 // Each overlay downloads the first time it is opened.
@@ -60,10 +61,10 @@ export function Overlays({ previews }: { previews: Previews }) {
   }, []);
 
   return (
-    <div className="no-print">
+    <div className="no-print" data-keep>
       <CursorRing />
       {assistant ? null : (
-        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-2 sm:right-6">
+        <div className="floating fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-2 sm:right-6">
           {far ? (
             <button type="button" className="btn btn-line btn-icon bg-surface! max-sm:hidden" aria-label="Back to top" onClick={scrollToTop}>
               <ArrowUp className="size-5" aria-hidden="true" />
@@ -81,6 +82,7 @@ export function Overlays({ previews }: { previews: Previews }) {
           </p>
         )}
       </div>
+      <StudioEntry />
       {showPalette ? <CommandPalette /> : null}
       {showImmersive ? <ImmersiveView previews={previews} /> : null}
       {showAssistant ? <Assistant /> : null}
