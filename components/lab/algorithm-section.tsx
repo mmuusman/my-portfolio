@@ -20,5 +20,5 @@ export function AlgorithmSection() {
 }
 
 export function LabQuestions({ topic }: { topic: keyof typeof labTopics }) {
-  return <AskPanel context={{ kind: "lab", topic }} title="Ask the engineer" intro="An AI explains this demo in plain language. The demo itself runs without it." suggestions={labTopics[topic].suggestions} />;
+  return <AskPanel context={{ kind: "lab", topic }} title="Ask the engineer" label={`Ask the engineer: ${labTopics[topic].title}`} intro="An AI explains this demo in plain language. The demo itself runs without it." suggestions={labTopics[topic].suggestions} />;
 }

@@ -24,9 +24,9 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 function Entry({ title, place, period, children }: { title: string; place: string; period: string; children?: ReactNode }) {
   return (
     <div className="break-inside-avoid">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 print:flex-nowrap">
         <h3 className="text-lg font-medium print:text-[11pt]">{title}</h3>
-        <p className="text-sm text-muted">{period}</p>
+        <p className="text-sm text-muted print:shrink-0">{period}</p>
       </div>
       <p className="text-accent">{place}</p>
       {children}
@@ -47,7 +47,9 @@ export default function ExperiencePage() {
         <h1 className="title text-[20pt]">{profile.name}</h1>
         <p>{profile.title.replace(" | ", ", ")}</p>
         <p className="text-[9.5pt]">
-          {profile.location} · {profile.email} · {profile.siteUrl.replace("https://", "")} · {profile.github.replace("https://", "")} · {profile.linkedin.replace("https://www.", "").replace(/\/$/, "")}
+          {profile.location} · {profile.email}
+          <br />
+          {profile.siteUrl.replace("https://", "")} · {profile.github.replace("https://", "")} · {profile.linkedin.replace("https://www.", "").replace(/\/$/, "")}
         </p>
       </header>
 

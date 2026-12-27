@@ -25,7 +25,8 @@ export function Hero() {
           <p className="rise prose-body mt-4 max-w-[34rem] text-base sm:text-lg" style={{ "--d": 290 } as React.CSSProperties}>
             {profile.intro}
           </p>
-          <div className="rise mt-8 flex flex-wrap items-center gap-2.5" style={{ "--d": 360 } as React.CSSProperties}>
+          {/* The padding keeps these clear of the floating assistant button on phones. */}
+          <div className="rise mt-8 flex flex-wrap items-center gap-2.5 max-sm:pr-14" style={{ "--d": 360 } as React.CSSProperties}>
             <Magnetic>
               <a href="#projects" className="btn btn-solid">
                 Explore projects <ArrowDown className="size-4" aria-hidden="true" />

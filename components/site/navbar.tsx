@@ -54,10 +54,11 @@ export function Navbar() {
         </ul>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <button type="button" onClick={openPalette} className="btn btn-line btn-small max-sm:btn-icon" aria-label="Search and commands" aria-keyshortcuts="Control+K Meta+K">
+          <button type="button" onClick={openPalette} className="btn btn-line btn-small max-sm:btn-icon" aria-keyshortcuts="Control+K Meta+K">
             <Search className="size-4" aria-hidden="true" />
-            <span className="text-muted max-sm:hidden">Search</span>
-            <kbd className="hidden rounded border border-line px-1.5 font-sans text-xs text-muted md:block">Ctrl K</kbd>
+            <span className="text-muted max-sm:sr-only">Search</span>
+            <span className="sr-only">and commands</span>
+            <kbd aria-hidden="true" className="hidden rounded border border-line px-1.5 font-sans text-xs text-muted md:block">Ctrl K</kbd>
           </button>
           <SettingsMenu />
           <ThemeToggle className="max-sm:hidden" />

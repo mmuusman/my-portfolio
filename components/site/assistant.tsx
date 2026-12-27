@@ -114,7 +114,7 @@ export function Assistant() {
   }
   if (!assistant) return null;
   return (
-    <aside
+    <div
       role="dialog"
       aria-label="Portfolio assistant"
       onKeyDown={(event) => {
@@ -125,6 +125,6 @@ export function Assistant() {
       className="rise fixed bottom-4 right-4 z-[60] h-[min(42rem,calc(100dvh-6rem))] w-[25rem] overflow-hidden rounded-2xl border border-line-strong shadow-(--lift) sm:right-6"
     >
       <Panel context={context} close={close} />
-    </aside>
+    </div>
   );
 }

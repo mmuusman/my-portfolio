@@ -62,7 +62,7 @@ export function TimelineBoard({ layer = "page" }: { layer?: "page" | "overlay" }
           {...anchor(`t:${item.id}`, 50, 8 + (i * 84) / (milestones.length - 1))}
           aria-label={`${item.title}, ${item.period}`}
           aria-current={i === active ? "true" : undefined}
-          className={`node-label tabular-nums ${Math.abs(i - active) > 2 ? "invisible" : Math.abs(i - active) > 1 ? "opacity-40" : ""}`}
+          className={`node-label tabular-nums ${Math.abs(i - active) > 2 ? "invisible" : Math.abs(i - active) > 1 ? "text-muted!" : ""}`}
           onClick={() => goTo(i)}
         >
           {year(item.period)}
@@ -92,13 +92,13 @@ export function TimelineBoard({ layer = "page" }: { layer?: "page" | "overlay" }
         {milestones.map((item, i) => {
           const Icon = ICON[item.kind];
           return (
-            <li key={item.id} className={`transition-opacity duration-500 ${i === active ? "" : "lg:opacity-70"}`}>
+            <li key={item.id}>
               <p className="flex items-center gap-2.5 text-sm text-muted">
                 <Icon className="size-4 text-accent" aria-hidden="true" />
                 {KIND[item.kind]}, {item.period}
                 {item.status ? ` (${item.status.toLowerCase()})` : ""}
               </p>
-              <h3 className="title mt-2 text-2xl">{item.title}</h3>
+              <h3 className={`title mt-2 text-2xl transition-colors duration-500 ${i === active ? "" : "lg:text-muted"}`}>{item.title}</h3>
               <p className="mt-1 text-accent">{item.place}</p>
               {item.points ? (
                 <ul className="mt-4 space-y-2">

@@ -17,7 +17,7 @@ export function Finale() {
         state={{ scattered }}
         className="h-[70vw] max-h-[34rem] sm:h-[44vw] lg:h-[30rem]"
         still={
-          <p className="display absolute inset-0 grid place-content-center px-5 text-center text-[clamp(3rem,11.5vw,10rem)] leading-[0.9] text-line-strong" aria-hidden="true">
+          <p className="display absolute inset-0 grid place-content-center px-5 text-center text-[clamp(3rem,11.5vw,10rem)] leading-[0.9] text-muted" aria-hidden="true">
             {profile.name}
           </p>
         }

@@ -26,6 +26,23 @@ test("the assistant fills the screen and closes when a link is followed", async 
   await expect(panel).toBeHidden();
 });
 
+test("the assistant button never covers the homepage actions", async ({ page }) => {
+  await prepare(page);
+  await page.goto("/");
+  const assistant = page.getByRole("button", { name: "Ask the AI" });
+  for (const [width, height] of [[320, 568], [360, 800], [375, 812], [390, 844], [430, 932]]) {
+    await page.setViewportSize({ width, height });
+    for (const name of ["Explore projects", "Contact me", /^GitHub/, /^LinkedIn/]) {
+      const action = page.getByRole("main").getByRole("link", { name }).first();
+      // Side by side is enough: they then stay apart at every scroll position.
+      await expect(async () => {
+        const [a, b] = [await action.boundingBox(), await assistant.boundingBox()];
+        expect(a!.x + a!.width, `${name} at ${width}px`).toBeLessThanOrEqual(b!.x);
+      }).toPass({ timeout: 5_000 });
+    }
+  }
+});
+
 for (const path of ["/", "/projects", "/projects/rovado", "/lab", "/about", "/experience", "/contact"]) {
   test(`${path} fits every phone and tablet width`, async ({ page }) => {
     await prepare(page);
