@@ -1,6 +1,6 @@
 # The Engineer's Multiverse
 
-The portfolio of **Mian Muhammad Usman**, Software Engineering × AI Integration. One WebGL world runs behind the whole site: a neural engine that takes itself apart and becomes a system diagram, a constellation of skills, gates onto projects, a neural network you can train, a timeline, and finally a name.
+The portfolio of **Mian Muhammad Usman**, Software Engineering × AI Integration. One WebGL world runs behind the whole site: a neural engine that takes itself apart and becomes a system diagram, a constellation of skills, gates onto projects, a neural network you can train, a timeline, and finally a name. A sculpted 3D profile stands behind the portrait, and every project can be used in a studio without leaving the site.
 
 Everything the 3D shows is also ordinary HTML. The site is complete without WebGL, without motion, and without an AI key.
 
@@ -39,6 +39,8 @@ The browser tests run with an empty `GEMINI_API_KEY`, so they never spend quota,
 | `/` | The journey: engine, about, architecture, skills, projects, lab, experience, contact |
 | `/projects` | Search, filter by kind or technology, compare up to three |
 | `/projects/[slug]` | Case study, live preview, architecture, and questions about the project |
+| `/projects/[slug]/studio` | The project itself, running: on four device sizes, full screen, with a guide to what is real |
+| `/profile` | The human behind the code: a 3D portrait to turn, with skills, AI, projects, experience and contact around it |
 | `/lab` | Neural network, search and agents, request journey, architecture builder |
 | `/about` | How I work, and the identity card |
 | `/experience` | Résumé, with a print layout |
@@ -57,12 +59,14 @@ Pages, search, metadata, structured data and the assistant all read the same fil
 | Skills, notes and which project shows them | `data/skills.ts` |
 | Jobs, education, certifications | `data/experience.ts` |
 | System diagrams | `data/architectures.ts` |
+| What each studio runs, and what is real or simulated | `data/studios.ts` |
+| Sample products of the guided storefront | `data/demo-store.ts` |
 | About page text | `data/narrative.ts` |
 | Colours, type and spacing | `app/globals.css` |
 
-**Portrait:** replace `public/profile.jpg` with a square photo, face centred.
+**Portrait:** replace `public/profile.jpg` with a square photo, face centred. The 3D profile uses `public/identity/portrait.webp`, which is the same photo with its background removed and nothing else changed, so replace both together.
 
-**Add a project:** add an entry to `data/projects.ts`. Its page, card, gate, sitemap entry and share image follow. Describe only what the repository contains, and set `demo` only after opening it.
+**Add a project:** add an entry to `data/projects.ts`. Its page, card, gate, sitemap entry and share image follow. Give it a studio in `data/studios.ts` too; a unit test checks that every project has one. Describe only what the repository contains, and set `demo` only after opening it.
 
 **Project image:** save a real capture as `public/projects/<slug>.png` (`.jpg` and `.webp` also work, 16:10 is best). If the image is artwork and not a capture, set `illustration: true` so the site labels it that way. `ai-labs-python.png` is labelled like this today. Without an image, the site shows the repository's file structure.
 

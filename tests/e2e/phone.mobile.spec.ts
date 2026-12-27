@@ -43,7 +43,7 @@ test("the assistant button never covers the homepage actions", async ({ page }) 
   }
 });
 
-for (const path of ["/", "/projects", "/projects/rovado", "/lab", "/about", "/experience", "/contact"]) {
+for (const path of ["/", "/projects", "/projects/rovado", "/projects/rovado/studio", "/projects/my-portfolio/studio", "/projects/frontend-portfolio/studio", "/projects/ai-labs-python/studio", "/projects/ai-labs-python/studio#agents", "/profile", "/profile#engineering", "/lab", "/about", "/experience", "/contact"]) {
   test(`${path} fits every phone and tablet width`, async ({ page }) => {
     await prepare(page);
     await page.goto(path);
@@ -61,4 +61,36 @@ test("buttons are large enough to tap", async ({ page }) => {
     items.map((item) => ({ name: item.getAttribute("aria-label") ?? item.textContent, box: item.getBoundingClientRect() })).filter(({ box }) => box.height < 38 || box.width < 38).map(({ name }) => name),
   );
   expect(small).toEqual([]);
+});
+
+test("a studio starts in its phone layout and nothing floats over its controls", async ({ page }) => {
+  await prepare(page);
+  await page.goto("/projects/rovado/studio#guided");
+  await expect(page.getByRole("button", { name: "Mobile", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Add Sample Phone Compact to the cart" })).toBeVisible();
+  // Everything the demo offers has to be reachable by a tap at its own centre.
+  const covered = await page.locator("[data-studio] button:visible").evaluateAll((items) =>
+    items.flatMap((item) => {
+      item.scrollIntoView({ block: "center" });
+      const box = item.getBoundingClientRect();
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return item.contains(top) ? [] : [`${item.getAttribute("aria-label") ?? item.textContent}: ${top?.id || top?.className}`];
+    }),
+  );
+  expect(covered).toEqual([]);
+});
+
+test("the profile's controls are not covered by the assistant button", async ({ page }) => {
+  await prepare(page, { quality: "balanced", reduceMotion: true });
+  await page.goto("/profile");
+  const controls = page.getByRole("group", { name: "3D view" });
+  await expect(controls).toBeVisible({ timeout: 30_000 });
+  const covered = await controls.getByRole("button").evaluateAll((items) =>
+    items.flatMap((item) => {
+      item.scrollIntoView({ block: "center" });
+      const box = item.getBoundingClientRect();
+      return item.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)) ? [] : [item.getAttribute("aria-label") ?? item.textContent];
+    }),
+  );
+  expect(covered).toEqual([]);
 });
