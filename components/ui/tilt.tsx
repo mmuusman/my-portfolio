@@ -1,36 +1,26 @@
 "use client";
 
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
-/** 3D tilt with a moving glare. Only reacts to a mouse; touch keeps the layout flat. */
-export function Tilt({ children, className = "", max = 8, disabled = false }: { children: ReactNode; className?: string; max?: number; disabled?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
+/** Tilts its content toward a mouse. Touch and keyboard users get the flat layout. */
+export function Tilt({ children, className = "", max = 8 }: { children: ReactNode; className?: string; max?: number }) {
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
-  const spx = useSpring(px, { stiffness: 180, damping: 18 });
-  const spy = useSpring(py, { stiffness: 180, damping: 18 });
-  const rotateY = useTransform(spx, [0, 1], [-max, max]);
-  const rotateX = useTransform(spy, [0, 1], [max, -max]);
-  const glare = useTransform([spx, spy], ([a, b]) => `radial-gradient(420px circle at ${(a as number) * 100}% ${(b as number) * 100}%, var(--tilt-glare), transparent 55%)`);
-
-  if (disabled) {
-    return (
-      <div className={className}>
-        <div className="relative h-full">{children}</div>
-      </div>
-    );
-  }
+  const x = useSpring(px, { stiffness: 160, damping: 18 });
+  const y = useSpring(py, { stiffness: 160, damping: 18 });
+  const rotateY = useTransform(x, [0, 1], [-max, max]);
+  const rotateX = useTransform(y, [0, 1], [max, -max]);
+  const film = useTransform(x, (value) => `${value * 100}%`);
 
   return (
-    <div style={{ perspective: 1100 }} className={className}>
+    <div style={{ perspective: 1200 }} className={className}>
       <motion.div
-        ref={ref}
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="relative h-full will-change-transform"
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d", "--film": film } as never}
+        className="relative h-full"
         onPointerMove={(event) => {
-          if (event.pointerType !== "mouse" || !ref.current) return;
-          const rect = ref.current.getBoundingClientRect();
+          if (event.pointerType !== "mouse") return;
+          const rect = event.currentTarget.getBoundingClientRect();
           px.set((event.clientX - rect.left) / rect.width);
           py.set((event.clientY - rect.top) / rect.height);
         }}
@@ -40,7 +30,6 @@ export function Tilt({ children, className = "", max = 8, disabled = false }: { 
         }}
       >
         {children}
-        <motion.div aria-hidden="true" style={{ background: glare }} className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 [div:hover>&]:opacity-100" />
       </motion.div>
     </div>
   );

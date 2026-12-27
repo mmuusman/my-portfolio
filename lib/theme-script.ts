@@ -1,0 +1,2 @@
+/** Runs before first paint, inlined in the document head. Must stay self-contained. */
+export const themeInitScript = `try{var d=document.documentElement,s=localStorage.getItem("color-scheme"),p=JSON.parse(localStorage.getItem("mmu-settings")||"{}");if(s==="light"||s==="dark")d.dataset.theme=s;if(p.reduceMotion)d.setAttribute("data-reduce-motion","");if(sessionStorage.getItem("mmu-intro"))d.setAttribute("data-intro","seen");if(location.hash)d.setAttribute("data-show","")}catch(e){}`;
