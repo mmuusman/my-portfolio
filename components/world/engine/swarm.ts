@@ -5,7 +5,7 @@ import { damp, lerp, seeded } from "./math";
 import type { FormationId } from "./types";
 
 /** Brightness once settled. Shapes that sit behind a working diagram stay quiet. */
-const SETTLED: Record<FormationId, number> = { engine: 0.9, slabs: 0.42, clusters: 0.5, vortex: 0.75, layers: 0.4, helix: 0.5, name: 0.85, field: 0.5 };
+const SETTLED: Record<FormationId, number> = { engine: 0.9, slabs: 0.42, clusters: 0.5, vortex: 0.75, layers: 0.4, helix: 0.5, name: 0.85, identity: 0.6, field: 0.5 };
 
 export type Anchor = { formation: FormationId; x: number; y: number; width: number; height: number };
 

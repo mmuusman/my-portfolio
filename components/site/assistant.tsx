@@ -7,9 +7,11 @@ import { Answer, Composer, Problem, Thinking } from "@/components/ai/conversatio
 import { Dialog } from "@/components/ui/dialog";
 import { profile } from "@/data/profile";
 import { projectBySlug } from "@/data/projects";
+import { experienceOf, studioBySlug } from "@/data/studios";
 import { concierge } from "@/lib/ai/chat";
 import type { ChatContext } from "@/lib/ai/contract";
 import { ui } from "@/lib/ui-store";
+import { useHash } from "@/lib/use-hash";
 
 const GENERAL = ["What does Usman specialize in?", "Which project should I explore first?", "What AI integrations has he built?", "Summarize his education", "How can I contact him?"];
 const ABOUT_PROJECT = ["Explain the architecture of this project", "Which technologies does it use?", "What engineering decisions stand out?", "What are its limits?"];
@@ -24,7 +26,8 @@ const watchWidth = (notify: () => void) => {
 function Panel({ context, close, follow }: { context?: ChatContext; close: () => void; follow?: () => void }) {
   const { messages, busy } = concierge.useStore();
   const scroller = useRef<HTMLDivElement>(null);
-  const project = context?.kind === "project" ? projectBySlug(context.slug) : undefined;
+  const project = context && context.kind !== "lab" ? projectBySlug(context.slug) : undefined;
+  const studio = context?.kind === "studio" ? studioBySlug(context.slug) : undefined;
 
   useEffect(() => {
     // Bring the newest question to the top, so a long answer is read from its start.
@@ -39,7 +42,7 @@ function Panel({ context, close, follow }: { context?: ChatContext; close: () =>
         <Sparkles className="size-5 shrink-0 text-accent" aria-hidden="true" />
         <div className="min-w-0 flex-1 pl-1">
           <h2 className="title text-base">Portfolio assistant</h2>
-          <p className="truncate text-[13px] text-muted">{project ? `Reading about ${project.short}` : "An AI, not Usman himself"}</p>
+          <p className="truncate text-[13px] text-muted">{studio ? `In the ${studio.title}` : project ? `Reading about ${project.short}` : "An AI, not Usman himself"}</p>
         </div>
         {messages.length ? (
           <button type="button" className="btn btn-line btn-small btn-icon" onClick={concierge.clear} aria-label="Clear the conversation">
@@ -58,9 +61,13 @@ function Panel({ context, close, follow }: { context?: ChatContext; close: () =>
               Ask about Usman&apos;s projects, skills or experience. I am an AI assistant and answer from the records on this site. Please do not send private information.
             </p>
             <ul className="mt-4 space-y-2">
-              {(project ? ABOUT_PROJECT : GENERAL).map((question) => (
+              {(studio ? studio.ask : project ? ABOUT_PROJECT : GENERAL).map((question) => (
                 <li key={question}>
-                  <button type="button" className="choice w-full !justify-start !whitespace-normal text-left" onClick={() => concierge.send(question, context)}>
+                  <button type="button" className="choice w-full !justify-start !whitespace-normal text-left" onClick={() => {
+                      // This button is about to disappear, so focus moves to the conversation and Escape keeps working.
+                      scroller.current?.focus({ preventScroll: true });
+                      concierge.send(question, context);
+                    }}>
                     {question}
                   </button>
                 </li>
@@ -96,13 +103,16 @@ export function Assistant() {
   const { assistant, about } = ui.useStore();
   const pathname = usePathname();
   const narrow = useSyncExternalStore(watchWidth, () => window.matchMedia(NARROW).matches, () => false);
-  const slug = /^\/projects\/([^/]+)$/.exec(pathname)?.[1];
-  const context = about ?? (slug && projectBySlug(slug) ? ({ kind: "project", slug } as const) : undefined);
+  const hash = useHash();
+  const [, slug, inStudio] = /^\/projects\/([^/]+)(\/studio)?$/.exec(pathname) ?? [];
+  const studio = inStudio ? studioBySlug(slug) : undefined;
+  // A studio always wins, because its demo can change while the assistant is open.
+  const context: ChatContext | undefined = studio ? { kind: "studio", slug: studio.slug, view: experienceOf(studio, hash).id } : (about ?? (slug && projectBySlug(slug) ? { kind: "project", slug } : undefined));
 
   const close = () => {
     ui.set({ assistant: false });
     // The button that opens the assistant is hidden while it is open, so focus is returned by hand.
-    requestAnimationFrame(() => document.getElementById("assistant-button")?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => (document.getElementById("studio-ask") ?? document.getElementById("assistant-button"))?.focus({ preventScroll: true }));
   };
 
   if (narrow) {

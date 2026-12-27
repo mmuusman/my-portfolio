@@ -7,6 +7,11 @@ const PAGES = [
   ["/projects/my-portfolio", "Developer Portfolio"],
   ["/projects/frontend-portfolio", "Frontend Portfolio"],
   ["/projects/ai-labs-python", "AI Labs in Python"],
+  ["/projects/rovado/studio", "Rovado studio"],
+  ["/projects/my-portfolio/studio", "Portfolio studio"],
+  ["/projects/frontend-portfolio/studio", "Frontend studio"],
+  ["/projects/ai-labs-python/studio", "AI Labs studio"],
+  ["/profile", "The human behind the code"],
   ["/lab", "Engineering lab"],
   ["/about", "About me"],
   ["/experience", "Experience"],
@@ -33,7 +38,7 @@ test.describe("pages", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/");
-    for (const text of ["Software Engineering × AI Integration", "Full Stack Development Intern", "Rovado — Tech Marketplace", "Iqra University"]) await expect(page.getByText(text).first()).toBeVisible();
+    for (const text of ["Software Engineering × AI Integration", "Full Stack Development Intern", "Rovado — Tech Marketplace", "Iqra University"]) await expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
     await context.close();
   });
 
@@ -132,7 +137,7 @@ test.describe("navigation", () => {
     await prepare(page);
     await page.goto("/about");
     await page.keyboard.press("Control+k");
-    await page.getByRole("combobox", { name: /Search projects/ }).fill("zz");
+    await page.getByRole("combobox", { name: /Search projects/ }).fill("qq");
     await expect(page.getByText("Nothing matches")).toBeVisible();
   });
 });

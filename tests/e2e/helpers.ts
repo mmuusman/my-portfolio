@@ -17,10 +17,15 @@ export const test = base.extend<{ problems: string[] }>({
 });
 export { expect };
 
+/** Tests never contact the real store. This page stands in for it. */
+export const STORE_TEXT = "Stand-in for the live store";
+
 type Options = { quality?: string; reduceMotion?: boolean; theme?: "light" | "dark"; intro?: boolean };
 
-/** Skips the entrance and sets saved preferences before the page loads. */
+/** Skips the entrance, sets saved preferences before the page loads, and keeps every outside site out of the test. */
 export async function prepare(page: Page, { quality = "lite", reduceMotion = false, theme, intro = false }: Options = {}) {
+  await page.route("https://rovado.vercel.app/**", (route) => route.fulfill({ contentType: "text/html", body: `<!doctype html><title>Store</title><p>${STORE_TEXT}</p>` }));
+  await page.route("**/api/frame-check/rovado", (route) => route.fulfill({ json: { state: "allowed", detail: "" } }));
   await page.addInitScript(
     ([quality, reduceMotion, theme, intro]) => {
       if (window !== window.top) return; // Sandboxed previews have no storage.

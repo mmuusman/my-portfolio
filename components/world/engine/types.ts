@@ -2,7 +2,7 @@ import type { Object3D, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 
 import type { Kit } from "./materials";
 import type { Preset } from "./quality";
 
-export type FormationId = "engine" | "slabs" | "clusters" | "vortex" | "layers" | "helix" | "name" | "field";
+export type FormationId = "engine" | "slabs" | "clusters" | "vortex" | "layers" | "helix" | "name" | "identity" | "field";
 
 export type Frame = {
   time: number;

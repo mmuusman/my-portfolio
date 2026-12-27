@@ -34,6 +34,9 @@
   --grid: rgb(28 42 70 / 0.055);
   --lift: 0 24px 60px -30px rgb(28 42 70 / 0.45);
   --glow: transparent;
+  /* Two chart series. Checked for contrast and colour-blind separation on each theme's surface. */
+  --series-1: #0082a8;
+  --series-2: #5b46d8;
 
   @variant dark {
     color-scheme: dark;
@@ -57,6 +60,8 @@
     --grid: rgb(160 178 215 / 0.05);
     --lift: 0 30px 80px -30px rgb(0 0 0 / 0.9);
     --glow: rgb(79 227 255 / 0.07);
+    --series-1: #1aa6c8;
+    --series-2: #8f7bf0;
   }
 }
 
@@ -76,6 +81,8 @@
   --color-good: var(--good);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --font-display: var(--font-archivo), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -311,6 +318,27 @@
 }
 .immersive > canvas {
   pointer-events: none;
+}
+/* A studio that fills the window rises above the navigation bar and stays under the assistant. */
+/* Entering a studio: the page steps back and only the 3D gate, which is on its own canvas, stays. */
+.page {
+  transition: opacity 0.5s ease;
+}
+:root[data-entering] .page {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.3s;
+}
+:root[data-entering] .floating {
+  display: none;
+}
+:root[data-expanded] .page {
+  z-index: 55;
+}
+/* A studio has its own button for the assistant, so the floating one must not cover the demo. */
+:root:has([data-studio]) #assistant-button,
+:root[data-expanded] .floating {
+  display: none;
 }
 .stage {
   /* Labels of scenes that are off screen keep their old place until the next draw. */
@@ -618,4 +646,16 @@ dialog[open] > .sheet {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(var(--background), transparent 16%, transparent 84%, var(--background));
+}
+
+/* The project's name over its gate while a studio opens. */
+.studio-entry {
+  background: linear-gradient(to top, var(--background) 30%, transparent);
+  animation: studio-entry 0.45s 0.12s both ease-out;
+}
+@keyframes studio-entry {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem);
+  }
 }

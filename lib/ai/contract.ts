@@ -1,6 +1,7 @@
 /** The shape of requests and answers, shared by the browser and the server. */
 export type LabTopic = "network" | "search" | "agents" | "request" | "builder";
-export type ChatContext = { kind: "project"; slug: string } | { kind: "lab"; topic: LabTopic };
+/** A studio is a project with one of its demos open. */
+export type ChatContext = { kind: "project"; slug: string } | { kind: "studio"; slug: string; view: string } | { kind: "lab"; topic: LabTopic };
 export type ChatTurn = { role: "user" | "assistant"; text: string };
 export type ChatRequest = { messages: ChatTurn[]; context?: ChatContext };
 

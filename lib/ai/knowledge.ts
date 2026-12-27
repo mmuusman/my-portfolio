@@ -3,6 +3,7 @@ import { certifications, education, roles } from "@/data/experience";
 import { profile } from "@/data/profile";
 import { projectBySlug, projects, type Project } from "@/data/projects";
 import { skillUniverse } from "@/data/skills";
+import { experienceOf, stateNames, stateNotes, studioBySlug, studios, type Studio } from "@/data/studios";
 import type { ChatContext } from "./contract";
 import { labTopics } from "./lab-topics";
 import { answerLinks, MAX_LINKS } from "./links";
@@ -34,6 +35,24 @@ export function projectFacts(project: Project) {
   ].join("\n");
 }
 
+/** What is running in front of the visitor, and which parts of it are real. */
+export function studioFacts(studio: Studio, view: string) {
+  const open = experienceOf(studio, view);
+  return [
+    `Studio: ${studio.title}. Open demo: ${open.name}. Label: ${stateNames[open.state]}. ${stateNotes[open.state]}`,
+    `What it is: ${open.about}`,
+    `Things to try: ${open.tryThis.join(" ")}`,
+    `Real: ${open.real.join(" ")}`,
+    `Simulated or different: ${open.simulated.join(" ")}`,
+    `How the demo runs: ${open.runs}`,
+    ...studio.experiences.filter((item) => item !== open).map((item) => `Also in this studio: ${item.name} (${stateNames[item.state]}). ${item.about}`),
+    `The project's frontend: ${studio.frontend}`,
+    `The project and AI: ${studio.ai}`,
+    `Publicly verifiable: ${studio.verify.join(" ")}`,
+    "You cannot see or control the demo, so do not claim to have changed or watched anything in it.",
+  ].join("\n");
+}
+
 function portfolioFacts() {
   return `PROFILE
 ${profile.name}, ${profile.title.replace("|", "and")}, based in ${profile.location}. In his own words: ${profile.intro}
@@ -53,6 +72,9 @@ ${certifications.map((item) => `- ${item.name}, ${item.issuer} (${item.date})`).
 PROJECTS
 ${projects.map(caseStudyFacts).join("\n\n")}
 
+STUDIOS
+Every project can be used on this site: ${studios.map((studio) => `${studio.title} (${studio.experiences.map((item) => `${item.name}, ${stateNames[item.state].toLowerCase()}`).join("; ")})`).join(". ")}.
+
 CONTACT
 Email ${profile.email}. There is also a contact form on this site.`;
 }
@@ -61,6 +83,11 @@ function contextFacts(context: ChatContext | undefined) {
   if (context?.kind === "project") {
     const project = projectBySlug(context.slug);
     if (project) return `THE VISITOR IS READING ABOUT THIS PROJECT\n${projectFacts(project)}`;
+  }
+  if (context?.kind === "studio") {
+    const studio = studioBySlug(context.slug);
+    const project = projectBySlug(context.slug);
+    if (studio && project) return `THE VISITOR IS USING THIS PROJECT'S STUDIO\n${studioFacts(studio, context.view)}\n\n${projectFacts(project)}${studio.slug === "ai-labs-python" ? `\n${labTopics[context.view === "agents" ? "agents" : "search"].facts}` : ""}`;
   }
   if (context?.kind === "lab") return `THE VISITOR IS USING THIS LAB DEMO: ${labTopics[context.topic].title}\n${labTopics[context.topic].facts}`;
   return "";

@@ -6,6 +6,7 @@ import { ArchitectureBoard } from "@/components/home/architecture-board";
 import { EngineStage } from "@/components/home/hero-stage";
 import { SkillsBoard } from "@/components/home/skills-board";
 import { TimelineBoard } from "@/components/home/timeline-board";
+import { IdentityImmersive } from "@/components/profile/identity-immersive";
 import { PortalsBoard } from "@/components/projects/portals-board";
 import { Dialog } from "@/components/ui/dialog";
 import { moveWorld } from "@/components/world/runtime";
@@ -15,6 +16,7 @@ import { world } from "@/lib/world-store";
 
 export const immersiveScenes: { id: ImmersiveScene; label: string }[] = [
   { id: "engine", label: "Neural Engine" },
+  { id: "identity", label: "Identity" },
   { id: "architecture", label: "Architecture" },
   { id: "constellation", label: "Skills" },
   { id: "portals", label: "Projects" },
@@ -64,6 +66,7 @@ function View({ scene, previews }: { scene: ImmersiveScene; previews: Previews }
         {status === "off" || status === "lost" ? <p className="px-5 pt-3 text-center text-sm text-muted">3D is off on this device, so these are drawings. You can change that in display settings.</p> : null}
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
           {scene === "engine" ? <EngineStage layer="overlay" className="h-full min-h-[22rem]" /> : null}
+          {scene === "identity" ? <IdentityImmersive /> : null}
           {scene === "architecture" ? (
             <div className="shell py-6">
               <ArchitectureBoard layer="overlay" stageClass={tall} />

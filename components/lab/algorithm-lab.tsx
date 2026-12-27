@@ -2,8 +2,9 @@
 
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Shuffle, StepForward } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { applyMove, GOAL, isGoal, manhattan, moveForTile, shuffle, solveAStar, solveBfs, type Board, type Search } from "@/lib/algorithms/puzzle";
-import { initialVacuum, stepVacuum, type AgentKind, type Room } from "@/lib/algorithms/vacuum";
+import { PuzzleBoard, Rooms, toggleDirt } from "@/components/lab/boards";
+import { applyMove, isGoal, manhattan, moveForTile, shuffle, solveAStar, solveBfs, type Board, type Search } from "@/lib/algorithms/puzzle";
+import { initialVacuum, stepVacuum, type AgentKind } from "@/lib/algorithms/vacuum";
 
 type Method = "bfs" | "astar";
 const METHODS: Record<Method, { name: string; solve: (board: Board) => Search; about: string }> = {
@@ -77,24 +78,7 @@ function PuzzleLab() {
   return (
     <div className="grid gap-8 md:grid-cols-[17rem_1fr]">
       <div>
-        <div className="relative aspect-square w-full max-w-[17rem] rounded-xl border border-line-strong bg-surface-2" role="group" aria-label="8-puzzle board">
-          {GOAL.filter(Boolean).map((tile) => {
-            const index = board.indexOf(tile);
-            const movable = Boolean(moveForTile(board, index));
-            return (
-              <button
-                key={tile}
-                type="button"
-                onClick={() => slide(index)}
-                aria-label={`Tile ${tile}, row ${Math.floor(index / 3) + 1}, column ${(index % 3) + 1}${movable ? ", can move" : ""}`}
-                className={`absolute grid size-[29.5%] place-items-center rounded-lg border font-display text-2xl font-semibold transition-[left,top,border-color] duration-300 ease-out-expo ${tile === GOAL[index] ? "border-accent/60 bg-surface text-accent" : "border-line-strong bg-surface"} ${movable ? "hover:border-accent" : "cursor-default!"}`}
-                style={{ left: `${2.7 + (index % 3) * 32.5}%`, top: `${2.7 + Math.floor(index / 3) * 32.5}%` }}
-              >
-                {tile}
-              </button>
-            );
-          })}
-        </div>
+        <PuzzleBoard board={board} onSlide={slide} />
         <p role="status" className="mt-3 min-h-12 text-sm leading-6 text-muted">
           {note}
         </p>
@@ -172,7 +156,7 @@ function PuzzleLab() {
   );
 }
 
-const AGENTS: { id: AgentKind; name: string; about: string }[] = [
+export const AGENTS: { id: AgentKind; name: string; about: string }[] = [
   { id: "reflex", name: "Reflex", about: "Sees only the current room. It never knows when to stop, so it keeps paying one point per move." },
   { id: "model", name: "Model-based", about: "Remembers what it has seen. Once both rooms are known to be clean it stops, and keeps its score." },
   { id: "random", name: "Random", about: "Picks any action. A useful baseline: if an agent cannot beat it, its rules are not helping." },
@@ -202,25 +186,7 @@ function VacuumLab() {
   return (
     <div className="grid gap-8 md:grid-cols-[17rem_1fr]">
       <div>
-        <div className="grid grid-cols-2 gap-2">
-          {(["A", "B"] as Room[]).map((room) => (
-            <button
-              key={room}
-              type="button"
-              aria-label={`Room ${room}: ${state.dirty[room] ? "dirty" : "clean"}${state.at === room ? ", agent is here" : ""}. Press to change.`}
-              className={`relative grid aspect-[3/4] place-items-center rounded-xl border transition-colors ${state.dirty[room] ? "border-violet bg-violet-soft" : "border-line-strong bg-surface-2"}`}
-              onClick={() => setState({ ...state, done: false, memory: { ...state.memory, [room]: null }, dirty: { ...state.dirty, [room]: !state.dirty[room] } })}
-            >
-              <span className="absolute left-3 top-2.5 text-sm font-medium">{room}</span>
-              <span className="absolute bottom-2.5 text-sm text-muted">{state.dirty[room] ? "Dirty" : "Clean"}</span>
-              {state.at === room ? (
-                <span className="grid size-14 place-items-center rounded-full border-4 border-accent bg-background" aria-hidden="true">
-                  <span className="size-3 rounded-full bg-accent" />
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </div>
+        <Rooms state={state} onToggle={(room) => setState(toggleDirt(state, room))} />
         <p className="mt-3 text-sm text-muted">
           Score <span className="font-medium tabular-nums text-foreground">{state.score}</span> after {state.steps} steps. Press a room to add or remove dirt.
         </p>

@@ -1,4 +1,5 @@
 import { ArrowDown, Github, Linkedin, MapPin } from "lucide-react";
+import Link from "next/link";
 import { HeroStage } from "@/components/home/hero-stage";
 import { Magnetic } from "@/components/ui/magnetic";
 import { profile } from "@/data/profile";
@@ -42,8 +43,13 @@ export function Hero() {
               <Linkedin className="size-[18px]" aria-hidden="true" />
             </a>
           </div>
-          <p className="rise mt-6 flex items-center gap-2 text-sm text-muted" style={{ "--d": 420 } as React.CSSProperties}>
-            <MapPin className="size-4" aria-hidden="true" /> {profile.location}
+          <p className="rise mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted" style={{ "--d": 420 } as React.CSSProperties}>
+            <span className="flex items-center gap-2">
+              <MapPin className="size-4" aria-hidden="true" /> {profile.location}
+            </span>
+            <Link href="/profile" className="link lg:hidden">
+              Explore my 3D profile
+            </Link>
           </p>
         </div>
       </div>

@@ -98,7 +98,7 @@ function DecisionMap({ net, samples, probe, onProbe }: { net: Network; samples: 
 }
 
 /** Trains a real 2-5-5-1 network in the browser and shows its weights, activations and answers as they change. */
-export function NetworkLab({ stageClass = "h-[21rem] sm:h-[27rem] lg:h-[32rem]" }: { stageClass?: string }) {
+export function NetworkLab({ stageClass = "h-[21rem] @xl:h-[27rem] @4xl:h-[32rem]" }: { stageClass?: string }) {
   const [set, setSet] = useState(DATASETS[0]);
   const [net, setNet] = useState(() => createNetwork(SIZES));
   const [epoch, setEpoch] = useState(0);
@@ -129,72 +129,74 @@ export function NetworkLab({ stageClass = "h-[21rem] sm:h-[27rem] lg:h-[32rem]" 
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-10">
-      <div className="min-w-0">
-        <Stage scene="network" formation="layers" state={{ sizes: SIZES, weights: net.weights, activations, pulse: epoch }} still={<NetworkStill net={net} />} className={`cursor-grab ${stageClass}`}>
-          {LAYERS.map((name, layer) => (
-            <span key={name} {...anchor(`layer-${layer}`, 12 + layer * 25.3, 94)} className="text-[13px] text-muted">
-              {name}
-            </span>
-          ))}
-        </Stage>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button type="button" className="btn btn-solid" onClick={() => setRunning(!running)}>
-            {running ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
-            {running ? "Pause" : epoch ? "Keep training" : "Train it"}
-          </button>
-          <button
-            type="button"
-            className="btn btn-line"
-            disabled={running}
-            onClick={() => {
-              setNet(trainEpoch(net, set.samples, 0.9));
-              setEpoch(epoch + 1);
-            }}
-          >
-            <StepForward className="size-4" aria-hidden="true" /> One step
-          </button>
-          <button type="button" className="btn btn-line" onClick={() => restart()}>
-            <RotateCcw className="size-4" aria-hidden="true" /> Forget
-          </button>
-          <div className="flex flex-wrap gap-2 sm:ml-auto" role="group" aria-label="Pattern to learn">
-            {DATASETS.map((item) => (
-              <button key={item.id} type="button" className="choice" aria-pressed={item.id === set.id} onClick={() => restart(item)}>
-                {item.name}
-              </button>
+    <div className="@container">
+      <div className="grid gap-8 @4xl:grid-cols-[minmax(0,1fr)_19rem] @4xl:gap-10">
+        <div className="min-w-0">
+          <Stage scene="network" formation="layers" state={{ sizes: SIZES, weights: net.weights, activations, pulse: epoch }} still={<NetworkStill net={net} />} className={`cursor-grab ${stageClass}`}>
+            {LAYERS.map((name, layer) => (
+              <span key={name} {...anchor(`layer-${layer}`, 12 + layer * 25.3, 94)} className="text-[13px] text-muted">
+                {name}
+              </span>
             ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col lg:justify-center">
-        <div className="grid gap-5 sm:grid-cols-[18rem_1fr] lg:grid-cols-1">
-          <DecisionMap net={net} samples={set.samples} probe={probe} onProbe={setProbe} />
-          <div>
-            <dl className="grid grid-cols-3 gap-3 tabular-nums">
-              {[["Epoch", epoch], ["Loss", loss.toFixed(3)], ["Correct", `${Math.round(accuracy * 100)}%`]].map(([name, value]) => (
-                <div key={name}>
-                  <dt className="text-[13px] text-muted">{name}</dt>
-                  <dd className="title text-xl">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-4 space-y-2">
-              {(["Input 1", "Input 2"] as const).map((name, i) => (
-                <label key={name} className="flex items-center gap-3 text-sm text-muted">
-                  <span className="w-14 shrink-0">{name}</span>
-                  <input type="range" min={-1} max={1} step={0.02} value={probe[i]} onChange={(event) => setProbe(i ? [probe[0], Number(event.target.value)] : [Number(event.target.value), probe[1]])} className="h-8 min-w-0 flex-1 accent-(--accent)" />
-                </label>
+          </Stage>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button type="button" className="btn btn-solid" onClick={() => setRunning(!running)}>
+              {running ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
+              {running ? "Pause" : epoch ? "Keep training" : "Train it"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-line"
+              disabled={running}
+              onClick={() => {
+                setNet(trainEpoch(net, set.samples, 0.9));
+                setEpoch(epoch + 1);
+              }}
+            >
+              <StepForward className="size-4" aria-hidden="true" /> One step
+            </button>
+            <button type="button" className="btn btn-line" onClick={() => restart()}>
+              <RotateCcw className="size-4" aria-hidden="true" /> Forget
+            </button>
+            <div className="flex flex-wrap gap-2 @xl:ml-auto" role="group" aria-label="Pattern to learn">
+              {DATASETS.map((item) => (
+                <button key={item.id} type="button" className="choice" aria-pressed={item.id === set.id} onClick={() => restart(item)}>
+                  {item.name}
+                </button>
               ))}
             </div>
-            <p className="mt-2 text-sm">
-              Answer for this point: <strong className="font-medium">{answer > 0.5 ? "circle" : "square"}</strong> <span className="text-muted">({Math.round(Math.max(answer, 1 - answer) * 100)}% sure)</span>
-            </p>
           </div>
         </div>
-        <p role="status" className="mt-4 min-h-12 text-sm leading-6 text-muted">
-          {learned ? "Learned. The hidden layers now bend the plane so one output can split it." : running ? "Backpropagation is adjusting 51 weights and biases." : epoch ? "Paused. Move the point to see how a signal passes through." : "The weights are random, so the map is wrong. Training corrects them a little at a time."}
-        </p>
+
+        <div className="flex flex-col @4xl:justify-center">
+          <div className="grid gap-5 @xl:grid-cols-[18rem_1fr] @4xl:grid-cols-1">
+            <DecisionMap net={net} samples={set.samples} probe={probe} onProbe={setProbe} />
+            <div>
+              <dl className="grid grid-cols-3 gap-3 tabular-nums">
+                {[["Epoch", epoch], ["Loss", loss.toFixed(3)], ["Correct", `${Math.round(accuracy * 100)}%`]].map(([name, value]) => (
+                  <div key={name}>
+                    <dt className="text-[13px] text-muted">{name}</dt>
+                    <dd className="title text-xl">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-4 space-y-2">
+                {(["Input 1", "Input 2"] as const).map((name, i) => (
+                  <label key={name} className="flex items-center gap-3 text-sm text-muted">
+                    <span className="w-14 shrink-0">{name}</span>
+                    <input type="range" min={-1} max={1} step={0.02} value={probe[i]} onChange={(event) => setProbe(i ? [probe[0], Number(event.target.value)] : [Number(event.target.value), probe[1]])} className="h-8 min-w-0 flex-1 accent-(--accent)" />
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-sm">
+                Answer for this point: <strong className="font-medium">{answer > 0.5 ? "circle" : "square"}</strong> <span className="text-muted">({Math.round(Math.max(answer, 1 - answer) * 100)}% sure)</span>
+              </p>
+            </div>
+          </div>
+          <p role="status" className="mt-4 min-h-12 text-sm leading-6 text-muted">
+            {learned ? "Learned. The hidden layers now bend the plane so one output can split it." : running ? "Backpropagation is adjusting 51 weights and biases." : epoch ? "Paused. Move the point to see how a signal passes through." : "The weights are random, so the map is wrong. Training corrects them a little at a time."}
+          </p>
+        </div>
       </div>
     </div>
   );

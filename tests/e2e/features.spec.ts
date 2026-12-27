@@ -157,7 +157,7 @@ test.describe("homepage boards", () => {
   test("the identity card turns over", async ({ page }) => {
     await prepare(page, { reduceMotion: true });
     await page.goto("/about");
-    await page.getByRole("button", { name: "Turn the card over" }).click();
+    await page.getByRole("button", { name: "Turn it over" }).click();
     await expect(page.getByText("Based in", { exact: true })).toBeVisible();
   });
 });

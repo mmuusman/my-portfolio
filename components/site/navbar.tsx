@@ -1,6 +1,7 @@
 "use client";
 
 import { Github, Linkedin, Mail, Menu, Search, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -55,6 +56,9 @@ export function Navbar() {
         </ul>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <Link href="/profile" className="btn btn-line btn-small btn-icon overflow-hidden aria-[current]:border-accent! max-sm:hidden" aria-label="3D profile" title="3D profile" aria-current={pathname === "/profile" ? "page" : undefined}>
+            <Image src="/profile.jpg" alt="" width={40} height={40} className="size-full object-cover" />
+          </Link>
           <button type="button" onClick={openPalette} className="btn btn-line btn-small max-sm:btn-icon" aria-keyshortcuts="Control+K Meta+K">
             <Search className="size-4" aria-hidden="true" />
             <span className="text-muted max-sm:sr-only">Search</span>
@@ -86,6 +90,11 @@ export function Navbar() {
                 {item(link, "display block py-2.5 text-[clamp(2.2rem,11vw,3.6rem)] aria-[current]:text-accent", () => setOpen(false))}
               </li>
             ))}
+            <li className="rise" style={{ "--d": navLinks.length * 45 } as React.CSSProperties}>
+              <Link href="/profile" aria-current={pathname === "/profile" ? "page" : undefined} className="display block py-2.5 text-[clamp(2.2rem,11vw,3.6rem)] text-accent" onClick={() => setOpen(false)}>
+                3D profile
+              </Link>
+            </li>
           </ul>
           <div className="flex flex-wrap gap-2">
             <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-icon" aria-label="GitHub (opens in a new tab)">
