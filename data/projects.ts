@@ -100,7 +100,7 @@ export const projects: Project[] = [
       decisions: [
         { title: "The Gemini key stays on the server", text: "The browser calls the store's own API, which calls the model. The key never reaches the client." },
         { title: "Every AI reply has a fallback", text: "If the model is missing or fails, a rule-based responder answers common questions, and the response says which source was used." },
-        { title: "Access rules live in the database", text: "Row level security policies restrict customers to their own orders, so a frontend mistake cannot expose someone else's." },
+        { title: "Access rules live in the database", text: "The Supabase migration defines row level security policies for orders, profiles and addresses, so access is not decided by the interface alone." },
         { title: "Indexes follow the queries", text: "The migration adds indexes on order owner, order date and order items, the columns those pages filter and sort by." },
       ],
       limits: [

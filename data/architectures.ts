@@ -63,7 +63,7 @@ export const systems: SystemModel[] = [
       { id: "frontend", kind: "frontend", label: "Storefront", tech: "React 18, Vite, React Router", role: "Pages for the catalogue, cart, checkout, profile and admin. Contexts hold auth, cart and wishlist state.", x: -1.8, z: -0.9 },
       { id: "api", kind: "server", label: "Express API", tech: "Node.js, Express 4", role: "Separate routes for chat, admin, deals and payment, plus a health check.", x: -0.2, z: 0.7 },
       { id: "auth", kind: "auth", label: "Auth middleware", tech: "Supabase Auth", role: "requireUser verifies the bearer token. requireAdmin then checks the role stored on the profile.", x: 0.4, z: -1.5 },
-      { id: "db", kind: "database", label: "Supabase", tech: "Postgres with row level security", role: "Stores products, orders, order items, profiles and addresses. Policies limit customers to their own orders.", x: 1.9, z: -0.6 },
+      { id: "db", kind: "database", label: "Supabase", tech: "Postgres with row level security", role: "Stores products, orders, order items, profiles and addresses. Row level security policies cover orders, profiles and addresses.", x: 1.9, z: -0.6 },
       { id: "ai", kind: "ai", label: "Support assistant", tech: "Google Gemini API", role: "Answers store questions with up to 30 active products added to its instructions. A rule-based reply takes over if the model is unavailable.", x: 2.7, z: 1.2 },
       { id: "pay", kind: "service", label: "Checkout sandbox", tech: "Simulated Stripe test flow", role: "Checks test cards and creates mock payment intents. It never charges a real card.", x: 0.6, z: 2 },
     ],

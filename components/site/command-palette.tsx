@@ -8,7 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { skillUniverse } from "@/data/skills";
-import { settings, updateSettings, type QualitySetting } from "@/lib/settings";
+import { scrollToTop, settings, updateSettings, type QualitySetting } from "@/lib/settings";
 import { theme, toggleTheme } from "@/lib/theme";
 import { askAssistant, openImmersive, ui } from "@/lib/ui-store";
 import { homeSections } from "@/lib/use-active-section";
@@ -55,7 +55,7 @@ function Palette() {
     { id: "link", group: "Actions", label: "Copy link to this page", words: "share url", Icon: Share2, run: () => navigator.clipboard.writeText(window.location.href).catch(() => {}) },
     { id: "linkedin", group: "Actions", label: "LinkedIn", hint: "New tab", Icon: BriefcaseBusiness, run: () => open(profile.linkedin) },
     { id: "github", group: "Actions", label: "GitHub", hint: "New tab", Icon: Code2, run: () => open(profile.github) },
-    { id: "up", group: "Actions", label: "Back to top", Icon: ArrowUp, run: () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }) },
+    { id: "up", group: "Actions", label: "Back to top", Icon: ArrowUp, run: scrollToTop },
   ];
 
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);

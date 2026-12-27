@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { CursorRing } from "@/components/site/cursor-ring";
 import type { Previews } from "@/lib/previews";
-import { settings } from "@/lib/settings";
+import { scrollToTop } from "@/lib/settings";
 import { attachSound } from "@/lib/sound";
 import { askAssistant, ui } from "@/lib/ui-store";
 
@@ -37,7 +37,6 @@ const onScroll = (notify: () => void) => {
 
 export function Overlays({ previews }: { previews: Previews }) {
   const { palette, immersive, assistant } = ui.useStore();
-  const { reduceMotion } = settings.useStore();
   const pathname = usePathname();
   const online = useSyncExternalStore(onNetwork, () => navigator.onLine, () => true);
   // Past the first screen the buttons shrink into the page margin, clear of the text.
@@ -66,7 +65,7 @@ export function Overlays({ previews }: { previews: Previews }) {
       {assistant ? null : (
         <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 flex flex-col items-end gap-2 sm:right-6">
           {far ? (
-            <button type="button" className="btn btn-line btn-icon bg-surface! max-sm:hidden" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })}>
+            <button type="button" className="btn btn-line btn-icon bg-surface! max-sm:hidden" aria-label="Back to top" onClick={scrollToTop}>
               <ArrowUp className="size-5" aria-hidden="true" />
             </button>
           ) : null}

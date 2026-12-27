@@ -36,3 +36,6 @@ export function updateSettings(patch: Partial<Settings>) {
 export function prefersReducedMotion() {
   return settings.get().reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
+
+/** Glides to the top, or jumps there when the visitor prefers reduced motion. */
+export const scrollToTop = () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "instant" : "smooth" });

@@ -8,7 +8,7 @@ export const approach = [
 
 /** Longer version for the About page. `project` names the repository that shows it. */
 export const principles = [
-  { title: "Trust nothing from the client", text: "Anything sent to a browser can be read or changed. Keys stay on the server, and every request is checked there even when the form already checked it.", project: "rovado" },
+  { title: "Trust nothing from the client", text: "Anything sent to a browser can be read or changed. Keys stay on the server, and every request is checked there even when the form already checked it.", project: "my-portfolio" },
   { title: "Plan for the model to fail", text: "A language model can be slow, unavailable or wrong. Each AI feature needs a time limit, a plainer fallback and an honest label for which one answered.", project: "rovado" },
   { title: "Ground answers in records", text: "Give the model the facts it needs and tell it to stay with them. That is more useful than a longer prompt.", project: "my-portfolio" },
   { title: "Learn the layer underneath", text: "Writing a site without a framework, or a search without a library, makes the tools on top of them easier to use well.", project: "frontend-portfolio" },

@@ -1,5 +1,6 @@
 import { CatmullRomCurve3, CylinderGeometry, DirectionalLight, Group, Mesh, Object3D, PerspectiveCamera, PlaneGeometry, RingGeometry, Scene, SphereGeometry, TorusGeometry, Vector3, type ShaderMaterial } from "three";
 import type { SystemModel } from "@/data/architectures";
+import { disposeTree } from "../engine/materials";
 import { damp, fitDistance } from "../engine/math";
 import type { SceneFactory } from "../engine/types";
 import { billboard, device, mesh, spin, tube, type Device } from "./parts";
@@ -21,6 +22,9 @@ const createArchitecture: SceneFactory<SceneStates["architecture"]> = ({ kit, pr
   scene.add(world);
   let state = initial;
   let plan = new Group();
+  /** The plan just replaced. Freed once the new one has been drawn, so their shared shader programs are never recompiled. */
+  let retired: Group | null = null;
+  let drawn = false;
   let pads = new Map<string, Pad>();
   let wires: Wire[] = [];
   let built = "";
@@ -54,10 +58,9 @@ const createArchitecture: SceneFactory<SceneStates["architecture"]> = ({ kit, pr
 
   function build(system: SystemModel) {
     world.remove(plan);
-    plan.traverse((object) => {
-      const item = object as Partial<Mesh>;
-      item.geometry?.dispose();
-    });
+    if (retired) disposeTree(retired, kit);
+    retired = plan;
+    drawn = false;
     plan = new Group();
     pads = new Map();
     wires = [];
@@ -123,6 +126,11 @@ const createArchitecture: SceneFactory<SceneStates["architecture"]> = ({ kit, pr
       distance = fitDistance(camera, 5.1, width / height < 1.1 ? 3.4 : 3.1);
     },
     update({ time, dt, px, py, motion }) {
+      if (retired && drawn) {
+        disposeTree(retired, kit);
+        retired = null;
+      }
+      drawn = true;
       const steps = state.system.steps;
       const step = steps[state.step];
       if (state.step !== lastStep) {
@@ -165,7 +173,9 @@ const createArchitecture: SceneFactory<SceneStates["architecture"]> = ({ kit, pr
       camera.position.set(0, distance * 0.62 + py * 0.3, distance * 0.79);
       camera.lookAt(0, 0.18, 0.12);
     },
-    dispose() {},
+    dispose() {
+      if (retired) disposeTree(retired, kit);
+    },
   };
 };
 

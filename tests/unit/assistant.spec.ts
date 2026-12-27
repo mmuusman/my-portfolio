@@ -3,7 +3,9 @@ import { answerLinks, resolveLinks, stripUnknownUrls } from "@/lib/ai/links";
 import { LIMITS } from "@/lib/ai/contract";
 import { parseAnswer } from "@/lib/ai/gemini";
 import { systemInstruction } from "@/lib/ai/knowledge";
+import { labTopics } from "@/lib/ai/lab-topics";
 import { parseChatRequest } from "@/lib/ai/validate";
+import { defaultRequest, simulateRequest, type RequestInput } from "@/lib/algorithms/request";
 import { clientId, consume, resetRateLimit } from "@/lib/rate-limit";
 
 const json = (value: unknown) => JSON.stringify(value);
@@ -46,8 +48,18 @@ test("facts include the project being read and no environment values", () => {
   expect(text).toContain("simulated Stripe sandbox");
   expect(text).not.toContain("GEMINI_API_KEY");
   // Case-study facts are there on every page, so a question from the homepage gets the same answer.
-  expect(systemInstruction(undefined)).toContain("Row level security");
+  expect(systemInstruction(undefined)).toContain("row level security policies");
   expect(systemInstruction(undefined).length).toBeLessThan(24_000);
+});
+
+test("what the assistant says about the request demo matches the demo", () => {
+  const changes: Partial<RequestInput>[] = [{ payload: "empty" }, { payload: "large" }, { token: "missing" }, { token: "expired" }, { traffic: "burst" }, { database: "down" }];
+  for (const change of changes) {
+    const { status } = simulateRequest({ ...defaultRequest, ...change });
+    expect(status).toBeGreaterThanOrEqual(400);
+    expect(labTopics.request.facts, JSON.stringify(change)).toContain(String(status));
+  }
+  for (const model of ["slow", "off"] as const) expect(simulateRequest({ ...defaultRequest, model }).body.source).toBe("fallback");
 });
 
 test("the rate limiter counts per visitor and recovers", () => {

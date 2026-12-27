@@ -194,6 +194,17 @@ test.describe("preferences", () => {
     await expect(page.getByRole("button", { name: "Skip intro" })).toBeHidden();
   });
 
+  test("going back to the top is instant with system reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await prepare(page);
+    await page.goto("/about");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const button = page.getByRole("button", { name: "Back to top" });
+    await expect(button).toBeVisible();
+    // Read in the same step as the click: a glide would still be near the bottom.
+    expect(await button.evaluate((element: HTMLElement) => (element.click(), window.scrollY))).toBe(0);
+  });
+
   test("system reduced motion shows no entrance", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");

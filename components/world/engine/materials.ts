@@ -2,6 +2,7 @@ import {
   Color,
   CustomBlending,
   DoubleSide,
+  InstancedMesh,
   LinearSRGBColorSpace,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
@@ -10,6 +11,8 @@ import {
   ShaderMaterial,
   type IUniform,
   type Material,
+  type Mesh,
+  type Object3D,
   type Side,
 } from "three";
 import type { Preset } from "./quality";
@@ -233,6 +236,16 @@ export function createKit(shared: SharedUniforms, preset: Preset) {
       themed.length = 0;
     },
   };
+}
+
+/** Frees the geometry, instance data and shader materials of a tree. Shared metals stay in the kit. */
+export function disposeTree(root: Object3D, kit: Kit) {
+  root.traverse((object) => {
+    const { geometry, material } = object as Partial<Mesh>;
+    geometry?.dispose();
+    if (object instanceof InstancedMesh) object.dispose();
+    for (const item of [material ?? []].flat()) if (item instanceof ShaderMaterial) kit.release(item);
+  });
 }
 
 export const createSharedUniforms = (): SharedUniforms => ({

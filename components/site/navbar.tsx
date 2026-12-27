@@ -9,6 +9,7 @@ import { SettingsMenu } from "@/components/site/settings-menu";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { Dialog } from "@/components/ui/dialog";
 import { navLinks, profile } from "@/data/profile";
+import { scrollToTop } from "@/lib/settings";
 import { openPalette } from "@/lib/ui-store";
 import { useActiveSection } from "@/lib/use-active-section";
 
@@ -42,7 +43,7 @@ export function Navbar() {
   return (
     <header className={`no-print fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${scrolled ? "border-line bg-(--veil) backdrop-blur-md" : "border-transparent"}`}>
       <nav aria-label="Primary" className="shell flex h-16 items-center gap-3">
-        <Link href="/" className="flex min-h-11 items-center gap-3 pr-2" aria-label={`${profile.name}, home`} onClick={() => onHome && window.scrollTo({ top: 0, behavior: "smooth" })}>
+        <Link href="/" className="flex min-h-11 items-center gap-3 pr-2" aria-label={`${profile.name}, home`} onClick={() => onHome && scrollToTop()}>
           <Mark className="size-8" />
           <span className="title hidden whitespace-nowrap text-[15px] xl:block">{profile.name}</span>
         </Link>

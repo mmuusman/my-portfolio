@@ -23,13 +23,13 @@ export const labTopics: Record<LabTopic, { title: string; facts: string; suggest
   request: {
     title: "Request journey",
     facts:
-      "A simulation of one question sent to an AI feature: browser, API route, validation, authentication and rate limit, database, language model, response. Each check can stop the request with its own HTTP status: 400 for bad input, 401 for no valid session, 413 for too large, 429 for too many requests. When the database or model fails, the route answers with a fallback instead of an error. All timings are made-up examples.",
+      "A simulation of one question sent to an AI feature: browser, API route, validation, authentication and rate limit, database, language model, response. Each check can stop the request with its own HTTP status: 400 for bad input, 401 for no valid session, 413 for too large, 429 for too many requests. If the database does not answer, the request ends with 503, because the model would have to guess without facts. If the model is slow or not configured, the route answers with a simpler fallback built from the database rows. All timings are made-up examples.",
     suggestions: ["Why check input on the server too?", "What is the difference between 401 and 403?", "Why add a fallback for the model?"],
   },
   builder: {
     title: "Architecture builder",
     facts:
-      "Visitors connect seven parts: client, frontend, backend API, auth, database, retrieval and model. Rules review the design: for example, a browser connected straight to a model exposes the API key, and retrieval needs both a data source and a model. The rules cover common mistakes and are a teaching aid, not a security review.",
+      "Visitors connect seven parts: client, frontend, backend API, auth, database, retrieval and model. Rules review the design: for example, a browser connected straight to a model exposes the API key, and retrieval needs a data source to search. The rules cover common mistakes and are a teaching aid, not a security review.",
     suggestions: ["Why must the model sit behind a backend?", "What does retrieval add?", "Do I need auth for a public chatbot?"],
   },
 };

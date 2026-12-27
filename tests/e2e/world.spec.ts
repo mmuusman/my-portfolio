@@ -73,6 +73,40 @@ test.describe("3D world", () => {
     await expect(page.locator(live("engine"))).toHaveCount(1, { timeout: 30_000 });
   });
 
+  test("scenes give their GPU memory back", async ({ page }) => {
+    await prepare(page, { quality: "balanced", reduceMotion: true });
+    await page.addInitScript(() => {
+      const state = window as unknown as { buffers: number };
+      state.buffers = 0;
+      const { createBuffer, deleteBuffer } = WebGL2RenderingContext.prototype;
+      WebGL2RenderingContext.prototype.createBuffer = function () {
+        state.buffers++;
+        return createBuffer.call(this);
+      };
+      WebGL2RenderingContext.prototype.deleteBuffer = function (buffer) {
+        if (buffer) state.buffers--;
+        return deleteBuffer.call(this, buffer);
+      };
+    });
+    const buffers = () => page.evaluate(() => (window as unknown as { buffers: number }).buffers);
+    await page.goto("/lab");
+    const builder = page.locator("#builder");
+    await builder.scrollIntoViewIfNeeded();
+    await expect(builder.locator("[data-stage][data-live]")).toHaveCount(1, { timeout: 30_000 });
+    // Two full rounds first, so everything that is drawn once and kept already exists.
+    const round = async () => {
+      for (const name of ["RAG assistant", "Find the mistakes"]) {
+        await builder.getByRole("button", { name }).click();
+        await page.waitForTimeout(250);
+      }
+      return buffers();
+    };
+    await round();
+    const settled = await round();
+    for (let i = 0; i < 3; i++) await round();
+    expect(await buffers()).toBeLessThanOrEqual(settled);
+  });
+
   test("moving between pages and resizing never adds canvases or overflow", async ({ page }) => {
     await prepare(page, { quality: "balanced", reduceMotion: true });
     await page.goto("/");

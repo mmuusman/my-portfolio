@@ -1,6 +1,6 @@
-import { Color, NeutralToneMapping, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer, type Mesh, type Object3D, type Texture, type WebGLRenderTarget } from "three";
+import { Color, NeutralToneMapping, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer, type Texture, type WebGLRenderTarget } from "three";
 import { createEnvironment } from "./environment";
-import { createKit, createSharedUniforms, type Kit } from "./materials";
+import { createKit, createSharedUniforms, disposeTree, type Kit } from "./materials";
 import { clamp, damp, smooth } from "./math";
 import { Swarm, type Anchor } from "./swarm";
 import type { Preset } from "./quality";
@@ -53,15 +53,6 @@ function releaseLabels(stage: Mounted) {
 const MIN_FRAME = 12;
 const SLOW_FRAME = 27;
 const SAMPLE = 50;
-
-/** Frees a scene's geometry and the shader materials made for it. Shared metals stay in the kit. */
-function disposeTree(root: Object3D, kit: Kit) {
-  root.traverse((object) => {
-    const { geometry, material } = object as Partial<Mesh>;
-    geometry?.dispose();
-    for (const item of [material ?? []].flat()) if (item instanceof ShaderMaterial) kit.release(item);
-  });
-}
 
 /**
  * Draws every 3D scene on the page with one WebGL context. A fixed canvas sits
